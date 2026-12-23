@@ -551,6 +551,11 @@ The binary format is deterministic and identical across platforms, enabling:
 - Network synchronization (HTTP, WebSockets)
 - Conflict-free merging regardless of edit order
 
+Two document features affect what saved bytes contain: anonymized copies
+(`am_anonymize()`) save and load like any document, while attested documents
+(`am_doc_create_attested()`) embed Ed25519 signature proofs in their saved
+bytes and must be loaded with `am_load_attested()`, not `am_load()`.
+
 ## Troubleshooting
 
 ### Character Encoding Issues

@@ -383,6 +383,34 @@ am_close(doc11)
 am_close(doc11b)
 ```
 
+### Anonymizing a Document
+
+`am_anonymize()` returns a copy of a document with its content and history
+anonymized: it preserves the structure (key set, list lengths, text lengths)
+while rewriting all scalar values, actor IDs, commit messages, and
+timestamps. Use it to share a realistic document without exposing its
+contents:
+
+```{r}
+doc_private <- am_create()
+doc_private[["secret"]] <- "sensitive"
+am_commit(doc_private, "private message")
+
+anon <- am_anonymize(doc_private)
+am_length(anon, AM_ROOT) # Structure preserved
+am_keys(anon, AM_ROOT)   # Keys rewritten
+
+# Pass a 32-byte seed for reproducible output
+seed <- as.raw(1:32)
+identical(
+  am_save(am_anonymize(doc_private, seed)),
+  am_save(am_anonymize(doc_private, seed))
+) # TRUE
+
+am_close(doc_private)
+am_close(anon)
+```
+
 ### Merging Documents
 
 Merge changes from one document into another:
@@ -478,6 +506,54 @@ am_change_deps(change)     # Parent change hashes
 am_change_size(change)     # Number of operations
 
 am_close(doc14)
+```
+
+## Seeing What Changed: View Points and Diffs
+
+Beyond inspecting individual changes, you can ask "what changed?" directly.
+A view point captures the document state you are reading from, and
+`am_diff()` describes the difference between two view points as structured
+patches — the foundation for fine-grained reactivity, audit queries, and
+event triggers:
+
+```{r}
+doc16 <- am_create()
+doc16[["title"]] <- "My Document"
+doc16[["count"]] <- 1L
+am_commit(doc16, "Initial content")
+
+# Capture a view point before making changes
+before <- am_view_point(doc16)
+
+doc16[["count"]] <- 2L
+doc16[["done"]] <- TRUE
+am_commit(doc16, "Updates")
+
+# What changed between the two views?
+am_diff(doc16, before)
+
+am_close(doc16)
+```
+
+Each patch records the `path` to the changed property, the kind of change
+(`"put"`, `"insert"`, `"splice"`, `"increment"`, `"delete"`, `"mark"`, or
+`"conflict"`), and action-specific details such as the new `value`.
+
+A diff scans the document's history, so for repeated observation use the
+diff cursor instead: it tracks the document as you go and reports only what
+changed since the last call, with no scan:
+
+```{r}
+doc17 <- am_create()
+am_update_diff_cursor(doc17) # Start tracking from the current view
+
+doc17[["status"]] <- "live"
+am_commit(doc17, "Set status")
+
+am_diff_incremental(doc17) # Patches for "status" only
+am_diff_incremental(doc17) # Empty list: nothing changed since
+
+am_close(doc17)
 ```
 
 ## Time Travel: Undoing Changes

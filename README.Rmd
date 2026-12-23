@@ -58,8 +58,12 @@ bob
 - **Familiar R syntax**: Work with CRDT documents like regular R lists
 - **Rich data types**: Maps, lists, text objects, counters, and timestamps
 - **Collaborative text editing**: Cursors and marks for rich text applications
+- **Change tracking**: View points and diffs describe what changed as
+  structured data
 - **Bidirectional sync**: High-level `am_sync()` or low-level protocol access
 - **Offline-first**: Make changes offline, merge when connected
+- **Identity and privacy**: Named authors, masking, anonymization, and
+  optional Ed25519 attestation
 - **Cross-platform**: Interoperates with JavaScript and other Automerge implementations
 - **Zero dependencies**: Only base R required at runtime
 

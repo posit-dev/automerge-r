@@ -28,6 +28,7 @@ reference:
       - am_commit_empty
       - am_save_incremental
       - am_load_incremental
+      - am_anonymize
 
   - title: "Actor Management"
     desc: >
@@ -36,6 +37,20 @@ reference:
       - am_get_actor
       - am_get_actor_hex
       - am_set_actor
+
+  - title: "Author Identity and Masking"
+    desc: >
+      Named authors, author-actor mapping, and visibility masking
+    contents:
+      - am_fork_author
+      - am_authors
+      - am_author
+      - am_author_for_actor
+      - am_actors_for_author
+      - am_author_hex
+      - am_author_mask
+      - am_author_reveal
+      - am_author_is_masked
 
   - title: "Object Operations"
     desc: >
@@ -98,6 +113,21 @@ reference:
       - am_sync_state_encode
       - am_sync_state_decode
 
+  - title: "Attestation and Signatures"
+    desc: >
+      Signed authorship and publication of changes
+    contents:
+      - am_doc_create_attested
+      - am_load_attested
+      - am_signing_requests
+      - am_signatures_insert
+      - am_attestation_keygen
+      - am_attestation_author
+      - am_attestation_sign
+      - am_attestation_verify
+      - am_has_unpublished_changes
+      - am_published_heads
+
   - title: "History and Changes"
     desc: >
       Track document history and inspect changes
@@ -119,6 +149,28 @@ reference:
       - am_change_size
       - am_get_missing_deps
       - am_load_changes
+
+  - title: "Views and Diffs"
+    desc: >
+      Describe what changed between two views of a document
+    contents:
+      - am_view_point
+      - am_view_at
+      - am_view_heads
+      - am_diff
+      - am_diff_incremental
+      - am_update_diff_cursor
+      - am_reset_diff_cursor
+
+  - title: "Fragments (Experimental)"
+    desc: >
+      Partial replication of document history
+    contents:
+      - am_fragments
+      - am_fragments_since
+      - am_get_fragment
+      - am_bundle_fragments
+      - am_apply_fragments
 
   - title: "Type Constructors"
     desc: >
@@ -171,6 +223,7 @@ reference:
       - names.am_map
       - as.list.am_doc
       - str.am_doc
+      - print.am_view_point
 
 articles:
   - title: "Getting Started"

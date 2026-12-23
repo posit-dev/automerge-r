@@ -486,6 +486,85 @@ am_close(editor1)
 am_close(editor2)
 ```
 
+## Attested Documents
+
+An attested document commits under a fixed Ed25519 author key, and its
+changes remain unpublished drafts until a valid signature is inserted. The
+sync protocol does not apply: `am_sync()` is rejected for attested
+documents, and `am_merge()` requires both documents attested or both
+unattested. Transfer published history with `am_save()` /
+`am_load_attested()` or by merging:
+
+```{r}
+secret <- am_attestation_keygen()
+author <- am_attestation_author(secret)
+doc_att <- am_doc_create_attested(author)
+
+doc_att[["key"]] <- "value"
+am_commit(doc_att, "draft")
+
+# Committed but not yet published
+am_has_unpublished_changes(doc_att) # TRUE
+
+# Sign each request's message and insert the signatures
+requests <- am_signing_requests(doc_att)
+sigs <- lapply(requests, function(r) am_attestation_sign(r$message, secret))
+am_signatures_insert(doc_att, lapply(requests, function(r) r$hash), sigs)
+
+am_has_unpublished_changes(doc_att) # FALSE: published
+am_published_heads(doc_att)
+
+# Saved bytes carry signature proofs: load with am_load_attested()
+doc_copy <- am_load_attested(am_save(doc_att), author)
+am_equal(doc_att, doc_copy) # TRUE
+
+am_close(doc_att)
+am_close(doc_copy)
+```
+
+Signatures are standard Ed25519, so any external signer can produce them;
+only the 64-byte signature enters the document.
+
+## Partial Replication with Fragments (Experimental)
+
+Fragments address a different transfer problem than the sync protocol:
+sending exactly the history a peer is missing as verifiable chunks, without
+sync state or round trips. A fragment is a section of the change graph
+identified by its head hash. `am_fragments_since()` selects the fragments
+covering everything a peer does not yet have, `am_bundle_fragments()`
+encodes them as bytes, and `am_apply_fragments()` applies them at the other
+end:
+
+```{r}
+doc_fr <- am_create()
+doc_fr[["a"]] <- 1
+am_commit(doc_fr)
+
+# A peer that already has the document up to these heads
+peer <- am_fork(doc_fr)
+heads <- am_get_heads(doc_fr)
+
+doc_fr[["b"]] <- 2
+am_commit(doc_fr)
+
+# Transfer only what the peer is missing
+frags <- am_fragments_since(doc_fr, heads)
+bytes <- am_bundle_fragments(doc_fr, frags)
+am_apply_fragments(peer, bytes)
+
+peer[["b"]] # 2
+am_equal(doc_fr, peer) # TRUE
+
+am_close(doc_fr)
+am_close(peer)
+```
+
+Applying fragments is idempotent, so re-sending is safe. Transfer is confined
+to documents of the same attestation kind: bundles from an attested document
+carry signature proofs that unattested documents reject (and attested
+documents require). This API is experimental and may change or be removed,
+mirroring the upstream automerge API.
+
 ## Sync Performance
 
 ### The Sync Frequency Tradeoff
