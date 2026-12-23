@@ -95,31 +95,7 @@ SEXP C_am_view_heads(SEXP view_ptr) {
         CHECK_RESULT(result, AM_VAL_TYPE_CHANGE_HASH);
     }
 
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    if (count == 0) {
-        AMresultFree(result);
-        return Rf_allocVector(VECSXP, 0);
-    }
-
-    SEXP heads_list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        AMbyteSpan hash;
-        AMitemToChangeHash(item, &hash);
-
-        SEXP r_hash = Rf_allocVector(RAWSXP, hash.count);
-        memcpy(RAW(r_hash), hash.src, hash.count);
-        SET_VECTOR_ELT(heads_list, i, r_hash);
-    }
-
-    AMresultFree(result);
-    UNPROTECT(1);
-    return heads_list;
+    return change_hash_result_to_r_list(result);
 }
 
 // Patch Conversion --------------------------------------------------------------
@@ -376,18 +352,13 @@ static SEXP patch_to_r_list(AMpatch const *patch, SEXP doc_ptr) {
                 Rf_ScalarReal((double) inc) : Rf_ScalarInteger((int) inc));
             break;
         }
-        case AM_PATCH_ACTION_KIND_CONFLICT: {
-            const char *names[] = {"path", "action", ""};
-            patch_list = PROTECT(Rf_mkNamed(VECSXP, names));
-            SET_VECTOR_ELT(patch_list, 0, path);
-            SET_VECTOR_ELT(patch_list, 1, Rf_mkString("conflict"));
-            break;
-        }
+        case AM_PATCH_ACTION_KIND_CONFLICT:
         case AM_PATCH_ACTION_KIND_DELETE_MAP: {
             const char *names[] = {"path", "action", ""};
             patch_list = PROTECT(Rf_mkNamed(VECSXP, names));
             SET_VECTOR_ELT(patch_list, 0, path);
-            SET_VECTOR_ELT(patch_list, 1, Rf_mkString("delete"));
+            SET_VECTOR_ELT(patch_list, 1, Rf_mkString(
+                action == AM_PATCH_ACTION_KIND_CONFLICT ? "conflict" : "delete"));
             break;
         }
         case AM_PATCH_ACTION_KIND_DELETE_SEQ: {

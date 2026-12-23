@@ -166,6 +166,35 @@ SEXP wrap_am_result(AMresult *result, SEXP parent_doc_sexp) {
 }
 
 /**
+ * Wrap an AMresult containing a document as an am_doc external pointer.
+ * Takes ownership of result.
+ */
+SEXP wrap_doc_result(AMresult *result) {
+    AMitem *item = AMresultItem(result);
+    AMdoc *doc = NULL;
+    AMitemToDoc(item, &doc);
+
+    am_doc *doc_wrapper = malloc(sizeof(am_doc));
+    if (!doc_wrapper) {
+        AMresultFree(result);
+        Rf_error("Failed to allocate memory for document wrapper");
+    }
+    doc_wrapper->result = result;
+    doc_wrapper->doc = doc;
+
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(doc_wrapper, R_NilValue, R_NilValue));
+    R_RegisterCFinalizer(ext_ptr, am_doc_finalizer);
+
+    SEXP class = Rf_allocVector(STRSXP, 2);
+    Rf_classgets(ext_ptr, class);
+    SET_STRING_ELT(class, 0, Rf_mkChar("am_doc"));
+    SET_STRING_ELT(class, 1, Rf_mkChar("automerge"));
+
+    UNPROTECT(1);
+    return ext_ptr;
+}
+
+/**
  * Wrap AMobjId* as R external pointer with parent result protection.
  * The obj_id pointer is borrowed from the result and must stay alive.
  *

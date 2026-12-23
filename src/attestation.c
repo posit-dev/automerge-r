@@ -14,35 +14,6 @@ static AMbyteSpan fixed_raw_span(SEXP bytes, size_t expected, const char *arg_na
 }
 
 /**
- * Wrap an AMresult containing a document as an am_doc external pointer.
- * Takes ownership of result.
- */
-static SEXP wrap_doc_result(AMresult *result) {
-    AMitem *item = AMresultItem(result);
-    AMdoc *doc = NULL;
-    AMitemToDoc(item, &doc);
-
-    am_doc *doc_wrapper = malloc(sizeof(am_doc));
-    if (!doc_wrapper) {
-        AMresultFree(result);
-        Rf_error("Failed to allocate memory for document wrapper");
-    }
-    doc_wrapper->result = result;
-    doc_wrapper->doc = doc;
-
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(doc_wrapper, R_NilValue, R_NilValue));
-    R_RegisterCFinalizer(ext_ptr, am_doc_finalizer);
-
-    SEXP class = Rf_allocVector(STRSXP, 2);
-    Rf_classgets(ext_ptr, class);
-    SET_STRING_ELT(class, 0, Rf_mkChar("am_doc"));
-    SET_STRING_ELT(class, 1, Rf_mkChar("automerge"));
-
-    UNPROTECT(1);
-    return ext_ptr;
-}
-
-/**
  * Extract a single BYTES item from an AMresult as an R raw vector.
  * Takes ownership of result.
  */
@@ -229,6 +200,17 @@ static const char *signature_status_string(AMsignatureInsertStatus status) {
  */
 SEXP C_am_signatures_insert(SEXP doc_ptr, SEXP hashes, SEXP signatures) {
     AMdoc *doc = get_doc(doc_ptr);
+
+    // Validate before hashes_result exists so a bad signature cannot leak it
+    if (TYPEOF(signatures) != VECSXP) {
+        Rf_error("signatures must be a list of raw vectors");
+    }
+    for (R_xlen_t i = 0; i < XLENGTH(signatures); i++) {
+        SEXP r_sig = VECTOR_ELT(signatures, i);
+        if (TYPEOF(r_sig) != RAWSXP || XLENGTH(r_sig) != 64) {
+            Rf_error("Each signature must be a raw vector of 64 bytes");
+        }
+    }
 
     size_t n_hashes = 0, n_sigs = 0;
     AMresult *hashes_result = convert_r_heads_to_amresult(hashes, &n_hashes);

@@ -45,28 +45,7 @@ SEXP C_am_fork_author(SEXP doc_ptr, SEXP author) {
     AMresult *result = AMforkWithAuthor(doc, author_span);
     CHECK_RESULT(result, AM_VAL_TYPE_DOC);
 
-    AMitem *item = AMresultItem(result);
-    AMdoc *forked_doc = NULL;
-    AMitemToDoc(item, &forked_doc);
-
-    am_doc *doc_wrapper = malloc(sizeof(am_doc));
-    if (!doc_wrapper) {
-        AMresultFree(result);
-        Rf_error("Failed to allocate memory for forked document wrapper");
-    }
-    doc_wrapper->result = result;
-    doc_wrapper->doc = forked_doc;
-
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(doc_wrapper, R_NilValue, R_NilValue));
-    R_RegisterCFinalizer(ext_ptr, am_doc_finalizer);
-
-    SEXP class = Rf_allocVector(STRSXP, 2);
-    Rf_classgets(ext_ptr, class);
-    SET_STRING_ELT(class, 0, Rf_mkChar("am_doc"));
-    SET_STRING_ELT(class, 1, Rf_mkChar("automerge"));
-
-    UNPROTECT(1);
-    return ext_ptr;
+    return wrap_doc_result(result);
 }
 
 /**
@@ -112,16 +91,10 @@ SEXP C_am_authors(SEXP doc_ptr) {
 }
 
 /**
- * Get the local author identity of a document.
- *
- * @param doc_ptr External pointer to am_doc
- * @return Raw vector (author bytes), or NULL if the document has no author
+ * Extract the first BYTES item of a result as an R raw vector, or R_NilValue
+ * when the result holds no items. Takes ownership of result.
  */
-SEXP C_am_author(SEXP doc_ptr) {
-    AMdoc *doc = get_doc(doc_ptr);
-
-    AMresult *result = AMgetAuthor(doc);
-
+static SEXP first_bytes_or_nil(AMresult *result) {
     if (AMresultStatus(result) != AM_STATUS_OK) {
         CHECK_RESULT(result, AM_VAL_TYPE_BYTES);
     }
@@ -143,6 +116,18 @@ SEXP C_am_author(SEXP doc_ptr) {
     AMresultFree(result);
     UNPROTECT(1);
     return r_bytes;
+}
+
+/**
+ * Get the local author identity of a document.
+ *
+ * @param doc_ptr External pointer to am_doc
+ * @return Raw vector (author bytes), or NULL if the document has no author
+ */
+SEXP C_am_author(SEXP doc_ptr) {
+    AMdoc *doc = get_doc(doc_ptr);
+
+    return first_bytes_or_nil(AMgetAuthor(doc));
 }
 
 /**
@@ -175,27 +160,7 @@ SEXP C_am_author_for_actor(SEXP doc_ptr, SEXP actor_id) {
     AMresult *result = AMgetAuthorForActor(doc, actor);
     AMresultFree(actor_result);
 
-    if (AMresultStatus(result) != AM_STATUS_OK) {
-        CHECK_RESULT(result, AM_VAL_TYPE_BYTES);
-    }
-
-    AMitems items = AMresultItems(result);
-
-    if (AMitemsSize(&items) == 0) {
-        AMresultFree(result);
-        return R_NilValue;
-    }
-
-    AMitem *item = AMitemsNext(&items, 1);
-    AMbyteSpan bytes;
-    AMitemToBytes(item, &bytes);
-
-    SEXP r_bytes = PROTECT(Rf_allocVector(RAWSXP, bytes.count));
-    memcpy(RAW(r_bytes), bytes.src, bytes.count);
-
-    AMresultFree(result);
-    UNPROTECT(1);
-    return r_bytes;
+    return first_bytes_or_nil(result);
 }
 
 /**

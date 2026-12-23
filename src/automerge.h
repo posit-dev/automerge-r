@@ -121,6 +121,7 @@ SEXP C_am_attestation_verify(SEXP author, SEXP hash, SEXP signature);
 // Shared helpers
 AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results);
 AMitems* resolve_heads(SEXP heads, AMitems *heads_items_out, AMresult **heads_result_out);
+SEXP change_hash_result_to_r_list(AMresult *result);
 SEXP am_item_to_r(AMitem *item, SEXP parent_doc_sexp, SEXP parent_result_sexp);
 
 // Object operations (objects.c)
@@ -187,6 +188,7 @@ const AMobjId *get_objid(SEXP obj_ptr);
 SEXP get_doc_from_objid(SEXP obj_ptr);  // Extract doc from am_object protection chain
 SEXP C_get_doc_from_objid(SEXP obj_ptr);  // Exported for R .Call() interface
 SEXP wrap_am_result(AMresult *result, SEXP parent_doc_sexp);
+SEXP wrap_doc_result(AMresult *result);
 SEXP am_wrap_objid(const AMobjId *obj_id, SEXP parent_result_sexp);
 SEXP am_wrap_nested_object(const AMobjId *obj_id, SEXP parent_result_sexp);
 

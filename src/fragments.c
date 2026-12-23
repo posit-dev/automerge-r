@@ -3,33 +3,6 @@
 // Fragment Conversion ---------------------------------------------------------
 
 /**
- * Convert a result holding change hash items to an R list of raw vectors.
- * Takes ownership of result.
- */
-static SEXP change_hash_result_to_r_list(AMresult *result) {
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    SEXP list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        AMbyteSpan hash;
-        AMitemToChangeHash(item, &hash);
-
-        SEXP r_hash = Rf_allocVector(RAWSXP, hash.count);
-        memcpy(RAW(r_hash), hash.src, hash.count);
-        SET_VECTOR_ELT(list, i, r_hash);
-    }
-
-    AMresultFree(result);
-    UNPROTECT(1);
-    return list;
-}
-
-/**
  * Convert a single fragment to an R named list with elements `head`, `level`,
  * `members`, `boundary` and `checkpoints`.
  */
