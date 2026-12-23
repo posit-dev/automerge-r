@@ -1,4 +1,5 @@
 mod actor_id;
+mod authors;
 mod byte_span;
 mod change;
 mod cursor;

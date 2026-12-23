@@ -2,6 +2,17 @@
 
 * Updates vendored automerge library to 0.13.0.
 
+* Adds `am_anonymize()` for anonymized copies of documents, with an optional
+  seed for reproducible output.
+
+* Adds author identity functions `am_fork_author()`, `am_authors()`,
+  `am_author()`, `am_author_for_actor()`, `am_actors_for_author()` and
+  `am_author_hex()`, plus author masking via `am_author_mask()`,
+  `am_author_reveal()` and `am_author_is_masked()`.
+
+* Adds publication state functions `am_has_unpublished_changes()` and
+  `am_published_heads()`.
+
 # automerge 0.5.0
 
 * Building the bundled automerge library from source no longer requires CMake.

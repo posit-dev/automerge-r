@@ -66,6 +66,37 @@ impl DerefMut for AMdoc {
 }
 
 /// \memberof AMdoc
+/// \brief Returns a copy of a document with its content and history
+///        anonymized, committing any pending operations first.
+///
+/// \param[in] doc A pointer to an `AMdoc` struct.
+/// \param[in] seed A pointer to a 32-byte `AMbyteSpan` struct for
+///                 deterministic output or `NULL` for a random seed.
+/// \return A pointer to an `AMresult` struct with an `AM_VAL_TYPE_DOC` item.
+/// \pre \p doc `!= NULL`
+/// \warning The returned `AMresult` struct pointer must be passed to
+///          `AMresultFree()` in order to avoid a memory leak.
+/// \internal
+///
+/// # Safety
+/// doc must be a valid pointer to an AMdoc
+/// seed must be a valid pointer to an AMbyteSpan or std::ptr::null()
+#[no_mangle]
+pub unsafe extern "C" fn AManonymize(doc: *mut AMdoc, seed: *const AMbyteSpan) -> *mut AMresult {
+    let doc = to_doc_mut!(doc);
+    match seed.as_ref() {
+        Some(seed) => {
+            let slice: &[u8] = seed.into();
+            match <[u8; 32]>::try_from(slice) {
+                Ok(seed) => to_result(doc.anonymize_with_seed(seed)),
+                Err(_) => AMresult::error("Anonymization seed must be exactly 32 bytes").into(),
+            }
+        }
+        None => to_result(doc.anonymize()),
+    }
+}
+
+/// \memberof AMdoc
 /// \brief Applies a sequence of changes to a document.
 ///
 /// \param[in] doc A pointer to an `AMdoc` struct.
@@ -499,6 +530,49 @@ pub unsafe extern "C" fn AMgetHeads(doc: *mut AMdoc) -> *mut AMresult {
     let doc = to_doc_mut!(doc);
     to_result(Ok::<Vec<am::ChangeHash>, am::AutomergeError>(
         doc.get_heads(),
+    ))
+}
+
+/// \memberof AMdoc
+/// \brief Whether locally committed changes remain unpublished.
+///
+/// \param[in] doc A pointer to an `AMdoc` struct.
+/// \return `true` if \p doc has unpublished changes and `false` otherwise.
+/// \pre \p doc `!= NULL`
+/// \internal
+///
+/// # Safety
+/// doc must be a valid pointer to an AMdoc
+#[no_mangle]
+pub unsafe extern "C" fn AMhasUnpublishedChanges(doc: *const AMdoc) -> bool {
+    match doc.as_ref() {
+        Some(doc) => doc.has_unpublished_changes(),
+        None => false,
+    }
+}
+
+/// \memberof AMdoc
+/// \brief Gets the published heads of a document, committing any pending
+///        operations first.
+///
+/// \details In an unattested document this returns the document's applied
+///          heads.
+///
+/// \param[in] doc A pointer to an `AMdoc` struct.
+/// \return A pointer to an `AMresult` struct with `AM_VAL_TYPE_CHANGE_HASH`
+///         items.
+/// \pre \p doc `!= NULL`
+/// \warning The returned `AMresult` struct pointer must be passed to
+///          `AMresultFree()` in order to avoid a memory leak.
+/// \internal
+///
+/// # Safety
+/// doc must be a valid pointer to an AMdoc
+#[no_mangle]
+pub unsafe extern "C" fn AMpublishedHeads(doc: *mut AMdoc) -> *mut AMresult {
+    let doc = to_doc_mut!(doc);
+    to_result(Ok::<Vec<am::ChangeHash>, am::AutomergeError>(
+        doc.published_heads(),
     ))
 }
 

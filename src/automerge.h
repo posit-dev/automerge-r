@@ -77,6 +77,21 @@ SEXP C_am_commit_empty(SEXP doc_ptr, SEXP message, SEXP time);
 SEXP C_am_save_incremental(SEXP doc_ptr);
 SEXP C_am_load_incremental(SEXP doc_ptr, SEXP data);
 
+// Anonymization and publication state (document.c)
+SEXP C_am_anonymize(SEXP doc_ptr, SEXP seed);
+SEXP C_am_has_unpublished_changes(SEXP doc_ptr);
+SEXP C_am_published_heads(SEXP doc_ptr);
+
+// Author identity and masking (authors.c)
+SEXP C_am_fork_author(SEXP doc_ptr, SEXP author);
+SEXP C_am_authors(SEXP doc_ptr);
+SEXP C_am_author(SEXP doc_ptr);
+SEXP C_am_author_for_actor(SEXP doc_ptr, SEXP actor_id);
+SEXP C_am_actors_for_author(SEXP doc_ptr, SEXP author);
+SEXP C_am_author_mask(SEXP doc_ptr, SEXP author, SEXP heads);
+SEXP C_am_author_reveal(SEXP doc_ptr, SEXP author);
+SEXP C_am_author_is_masked(SEXP doc_ptr, SEXP author);
+
 // Shared helpers
 AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results);
 AMitems* resolve_heads(SEXP heads, AMitems *heads_items_out, AMresult **heads_result_out);

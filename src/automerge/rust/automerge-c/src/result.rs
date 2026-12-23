@@ -189,6 +189,41 @@ impl From<Result<am::AutoCommit, am::AutomergeError>> for AMresult {
     }
 }
 
+impl From<Result<am::AutoCommit, am::AnonymizeError>> for AMresult {
+    fn from(maybe: Result<am::AutoCommit, am::AnonymizeError>) -> Self {
+        match maybe {
+            Ok(auto_commit) => Self::item(auto_commit.into()),
+            Err(e) => Self::error(&e.to_string()),
+        }
+    }
+}
+
+impl From<Option<am::Author<'_>>> for AMresult {
+    fn from(maybe: Option<am::Author<'_>>) -> Self {
+        match maybe {
+            Some(author) => Self::item(am::Value::bytes(author.as_bytes().to_vec()).into()),
+            None => Self::default(),
+        }
+    }
+}
+
+impl From<&[am::Author<'static>]> for AMresult {
+    fn from(authors: &[am::Author<'static>]) -> Self {
+        Self::items(
+            authors
+                .iter()
+                .map(|author| am::Value::bytes(author.as_bytes().to_vec()).into())
+                .collect(),
+        )
+    }
+}
+
+impl From<Vec<am::ActorId>> for AMresult {
+    fn from(actor_ids: Vec<am::ActorId>) -> Self {
+        Self::items(actor_ids.into_iter().map(|actor_id| actor_id.into()).collect())
+    }
+}
+
 impl From<Result<am::Change, am::LoadChangeError>> for AMresult {
     fn from(maybe: Result<am::Change, am::LoadChangeError>) -> Self {
         match maybe {

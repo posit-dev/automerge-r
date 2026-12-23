@@ -771,3 +771,112 @@ SEXP C_am_load_incremental(SEXP doc_ptr, SEXP data) {
     AMresultFree(result);
     return Rf_ScalarReal((double) count);
 }
+
+// Anonymization and Publication State -----------------------------------------
+
+/**
+ * Return an anonymized copy of a document.
+ *
+ * The copy preserves the document structure (keys, list lengths, text
+ * lengths) but rewrites all content, actor IDs, timestamps and change
+ * hashes.
+ *
+ * @param doc_ptr External pointer to am_doc
+ * @param seed NULL for random output, or a 32-byte raw vector for
+ *             deterministic output
+ * @return External pointer to the anonymized am_doc
+ */
+SEXP C_am_anonymize(SEXP doc_ptr, SEXP seed) {
+    AMdoc *doc = get_doc(doc_ptr);
+
+    AMbyteSpan seed_span = {.src = NULL, .count = 0};
+    if (seed != R_NilValue) {
+        if (TYPEOF(seed) != RAWSXP || XLENGTH(seed) != 32) {
+            Rf_error("seed must be NULL or a 32-byte raw vector");
+        }
+        seed_span.src = RAW(seed);
+        seed_span.count = 32;
+    }
+
+    AMresult *result = AManonymize(doc, seed == R_NilValue ? NULL : &seed_span);
+    CHECK_RESULT(result, AM_VAL_TYPE_DOC);
+
+    AMitem *item = AMresultItem(result);
+    AMdoc *anon_doc = NULL;
+    AMitemToDoc(item, &anon_doc);
+
+    am_doc *doc_wrapper = malloc(sizeof(am_doc));
+    if (!doc_wrapper) {
+        AMresultFree(result);
+        Rf_error("Failed to allocate memory for anonymized document wrapper");
+    }
+    doc_wrapper->result = result;
+    doc_wrapper->doc = anon_doc;
+
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(doc_wrapper, R_NilValue, R_NilValue));
+    R_RegisterCFinalizer(ext_ptr, am_doc_finalizer);
+
+    SEXP class = Rf_allocVector(STRSXP, 2);
+    Rf_classgets(ext_ptr, class);
+    SET_STRING_ELT(class, 0, Rf_mkChar("am_doc"));
+    SET_STRING_ELT(class, 1, Rf_mkChar("automerge"));
+
+    UNPROTECT(1);
+    return ext_ptr;
+}
+
+/**
+ * Test whether a document has locally committed unpublished changes.
+ *
+ * @param doc_ptr External pointer to am_doc
+ * @return Logical scalar
+ */
+SEXP C_am_has_unpublished_changes(SEXP doc_ptr) {
+    AMdoc *doc = get_doc(doc_ptr);
+
+    return Rf_ScalarLogical(AMhasUnpublishedChanges(doc));
+}
+
+/**
+ * Get the published heads of a document.
+ *
+ * In an unattested document these are the document's applied heads.
+ *
+ * @param doc_ptr External pointer to am_doc
+ * @return List of raw vectors (change hashes)
+ */
+SEXP C_am_published_heads(SEXP doc_ptr) {
+    AMdoc *doc = get_doc(doc_ptr);
+
+    AMresult *result = AMpublishedHeads(doc);
+
+    if (AMresultStatus(result) != AM_STATUS_OK) {
+        CHECK_RESULT(result, AM_VAL_TYPE_CHANGE_HASH);
+    }
+
+    AMitems items = AMresultItems(result);
+    size_t count = AMitemsSize(&items);
+
+    if (count == 0) {
+        AMresultFree(result);
+        return Rf_allocVector(VECSXP, 0);
+    }
+
+    SEXP heads_list = PROTECT(Rf_allocVector(VECSXP, count));
+
+    for (size_t i = 0; i < count; i++) {
+        AMitem *item = AMitemsNext(&items, 1);
+        if (!item) break;
+
+        AMbyteSpan hash;
+        AMitemToChangeHash(item, &hash);
+
+        SEXP r_hash = Rf_allocVector(RAWSXP, hash.count);
+        memcpy(RAW(r_hash), hash.src, hash.count);
+        SET_VECTOR_ELT(heads_list, i, r_hash);
+    }
+
+    AMresultFree(result);
+    UNPROTECT(1);
+    return heads_list;
+}

@@ -79,6 +79,19 @@ static const R_CallMethodDef CallEntries[] = {
     // v1.2 Sync serialization
     {"C_am_sync_state_encode", (DL_FUNC) &C_am_sync_state_encode, 1},
     {"C_am_sync_state_decode", (DL_FUNC) &C_am_sync_state_decode, 1},
+    // Anonymization and publication state
+    {"C_am_anonymize", (DL_FUNC) &C_am_anonymize, 2},
+    {"C_am_has_unpublished_changes", (DL_FUNC) &C_am_has_unpublished_changes, 1},
+    {"C_am_published_heads", (DL_FUNC) &C_am_published_heads, 1},
+    // Author identity and masking
+    {"C_am_fork_author", (DL_FUNC) &C_am_fork_author, 2},
+    {"C_am_authors", (DL_FUNC) &C_am_authors, 1},
+    {"C_am_author", (DL_FUNC) &C_am_author, 1},
+    {"C_am_author_for_actor", (DL_FUNC) &C_am_author_for_actor, 2},
+    {"C_am_actors_for_author", (DL_FUNC) &C_am_actors_for_author, 2},
+    {"C_am_author_mask", (DL_FUNC) &C_am_author_mask, 3},
+    {"C_am_author_reveal", (DL_FUNC) &C_am_author_reveal, 2},
+    {"C_am_author_is_masked", (DL_FUNC) &C_am_author_is_masked, 2},
     // Helper functions
     {"C_get_doc_from_objid", (DL_FUNC) &C_get_doc_from_objid, 1},
     {NULL, NULL, 0}
