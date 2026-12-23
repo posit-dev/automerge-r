@@ -81,7 +81,7 @@ am_merge(target, source)
 
 # Target now has source's changes
 target[["version"]]
-#> [1] "2.0"
+#> [1] "1.0"
 
 # Source is unchanged
 names(source)
@@ -147,9 +147,9 @@ repeat {
 round
 #> [1] 3
 peer3[["source"]]
-#> [1] "peer3"
+#> [1] "peer4"
 peer4[["source"]]
-#> [1] "peer3"
+#> [1] "peer4"
 
 am_close(peer3)
 am_close(peer4)
@@ -382,16 +382,16 @@ for (i in seq_along(history)) {
 # Extract multiple fields from the same change
 change <- history[[2]]
 am_change_hash(change)     # Unique hash
-#>  [1] 0d 94 52 d1 81 12 4a 3d fe 71 26 31 10 67 50 2d a7 0b 77 bc 51 8c
-#> [23] 1f ea 2e b0 01 d7 fa 52 15 d7
+#>  [1] 51 e1 cb cf 7d 51 6a 1d 57 05 17 72 32 28 71 41 ee 30 33 0a 8f 5e
+#> [23] 9a dd 35 40 6f 6b a3 c5 d1 dd
 am_change_actor_id(change) # Who made this change
-#>  [1] 7b 06 ef 7c 49 13 01 2b 7c f9 7e c0 64 1d 56 17
+#>  [1] 0b dd 87 22 de 76 9e 51 33 a0 eb dc c8 b2 75 01
 am_change_time(change)     # When
 #> [1] "1970-01-01 UTC"
 am_change_deps(change)     # Parent changes
 #> [[1]]
-#>  [1] 2d ef dd 7b d7 a6 f6 f7 a6 0a a1 33 b8 93 d0 d4 fa a4 ce d2 12 bd
-#> [23] 13 48 a1 d1 50 6e e2 ac 6a 94
+#>  [1] c6 12 af 83 c2 b5 94 2d 1d 24 ec fe ad 9d ed a2 82 0e 52 5f aa ee
+#> [23] 93 b7 c0 5e 33 5c 5f c2 89 da
 am_change_size(change)     # Number of operations
 #> [1] 2
 
@@ -399,7 +399,7 @@ am_change_size(change)     # Number of operations
 changes_since_v1 <- am_get_changes(doc_main, heads_v1)
 str(changes_since_v1)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x55f762a89dc0>
+#>  $ :Class 'am_change' <pointer: 0x55e60f026fa0>
 
 am_close(doc_main)
 ```
@@ -488,10 +488,10 @@ y_changes <- am_get_changes(peer_y, common_heads)
 
 str(x_changes)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x55f760cc9730>
+#>  $ :Class 'am_change' <pointer: 0x55e60e3ae2a0>
 str(y_changes)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x55f75fe6ff80>
+#>  $ :Class 'am_change' <pointer: 0x55e60f9e5d60>
 
 # Sync to merge divergent histories
 rounds <- am_sync(peer_x, peer_y)
@@ -542,7 +542,7 @@ editor1[["counter"]]
 
 # Status: Deterministic conflict resolution (one value wins)
 editor1[["status"]]
-#> [1] "review"
+#> [1] "published"
 
 am_close(base)
 am_close(editor1)
@@ -583,8 +583,8 @@ sigs <- lapply(requests, function(r) am_attestation_sign(r$message, secret))
 am_signatures_insert(doc_att, lapply(requests, function(r) r$hash), sigs)
 #> [[1]]
 #> [[1]]$hash
-#>  [1] 89 8b e2 b6 58 e1 cd 7e 25 53 6e 0a e4 2e b5 2e 83 a6 c2 e6 2b 29
-#> [23] 07 2b 03 06 f0 fc e7 da b5 f2
+#>  [1] 4e f6 13 1b 43 e8 02 43 a7 92 1d 5b f8 2a 08 c4 fb b2 a5 a8 17 15
+#> [23] 07 af f5 3b 3e f0 b3 98 24 3d
 #> 
 #> [[1]]$status
 #> [1] "stored"
@@ -596,8 +596,8 @@ am_has_unpublished_changes(doc_att) # FALSE: published
 #> [1] FALSE
 am_published_heads(doc_att)
 #> [[1]]
-#>  [1] 89 8b e2 b6 58 e1 cd 7e 25 53 6e 0a e4 2e b5 2e 83 a6 c2 e6 2b 29
-#> [23] 07 2b 03 06 f0 fc e7 da b5 f2
+#>  [1] 4e f6 13 1b 43 e8 02 43 a7 92 1d 5b f8 2a 08 c4 fb b2 a5 a8 17 15
+#> [23] 07 af f5 3b 3e f0 b3 98 24 3d
 
 # Saved bytes carry signature proofs: load with am_load_attested()
 doc_copy <- am_load_attested(am_save(doc_att), author)

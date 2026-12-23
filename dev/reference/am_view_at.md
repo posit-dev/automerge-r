@@ -56,8 +56,8 @@ am_commit(doc)
 view <- am_view_at(doc, heads)
 am_view_heads(view)
 #> [[1]]
-#>  [1] 5c 48 fa 9c 93 39 68 a6 48 41 7c be 8c 18 0c e2 5c cb 8d cb cc 7a
-#> [23] a9 61 f7 36 3a f8 b3 75 f3 28
+#>  [1] c9 21 f4 30 c0 87 ca e9 e3 36 89 fe 9b d3 e6 54 09 cf e2 30 d1 e9
+#> [23] 0b 15 b8 2c a3 3f 21 33 7d 67
 #> 
 
 am_close(doc)

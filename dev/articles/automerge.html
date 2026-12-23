@@ -124,7 +124,7 @@ applications like shared notebooks or data pipelines</li>
 <code class="sourceCode R"><span><span class="va">doc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/am_create.html">am_create</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">doc</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;Automerge Document&gt;</span></span>
-<span><span class="co">#&gt; Actor: 86631df4a24c289c13027d316b8fd942 </span></span>
+<span><span class="co">#&gt; Actor: d9064a5b95d3c5b5a323b3a824fe1b08 </span></span>
 <span><span class="co">#&gt; Root keys: 0</span></span></code></pre></div>
 <p>Note: When you’re done working with a document, you can explicitly
 free its resources with <code>am_close(doc)</code> if you don’t want to
@@ -378,7 +378,7 @@ without conflicts:</p>
 <span><span class="fu"><a href="../reference/am_put.html">am_put</a></span><span class="op">(</span><span class="va">doc9</span>, <span class="va">AM_ROOT</span>, <span class="st">"updated_at"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html" class="external-link">Sys.time</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">doc9</span><span class="op">[[</span><span class="st">"created_at"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] "2026-12-23 21:54:14 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-23 23:28:15 UTC"</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/am_close.html">am_close</a></span><span class="op">(</span><span class="va">doc9</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -505,7 +505,7 @@ document without exposing its contents:</p>
 <span><span class="fu"><a href="../reference/am_length.html">am_length</a></span><span class="op">(</span><span class="va">anon</span>, <span class="va">AM_ROOT</span><span class="op">)</span> <span class="co"># Structure preserved</span></span>
 <span><span class="co">#&gt; [1] 1</span></span>
 <span><span class="fu"><a href="../reference/am_keys.html">am_keys</a></span><span class="op">(</span><span class="va">anon</span>, <span class="va">AM_ROOT</span><span class="op">)</span>   <span class="co"># Keys rewritten</span></span>
-<span><span class="co">#&gt; [1] "vPwIPA"</span></span>
+<span><span class="co">#&gt; [1] "&lt;{7={)"</span></span>
 <span></span>
 <span><span class="co"># Pass a 32-byte seed for reproducible output</span></span>
 <span><span class="va">seed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/raw.html" class="external-link">as.raw</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">32</span><span class="op">)</span></span>
@@ -541,7 +541,7 @@ document without exposing its contents:</p>
 <span><span class="va">doc12</span><span class="op">[[</span><span class="st">"value2"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] 200</span></span>
 <span><span class="va">doc12</span><span class="op">[[</span><span class="st">"source"</span><span class="op">]</span><span class="op">]</span> <span class="co"># One value wins deterministically for conflicting keys</span></span>
-<span><span class="co">#&gt; [1] "doc13"</span></span>
+<span><span class="co">#&gt; [1] "doc12"</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/am_close.html">am_close</a></span><span class="op">(</span><span class="va">doc12</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/am_close.html">am_close</a></span><span class="op">(</span><span class="va">doc13</span><span class="op">)</span></span></code></pre></div>
@@ -601,15 +601,15 @@ inspect this with the change introspection functions:</p>
 <span><span class="va">history</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; &lt;Automerge Change&gt;</span></span>
-<span><span class="co">#&gt; Hash: ac 57 c8 43 ...</span></span>
+<span><span class="co">#&gt; Hash: e1 87 de 3b ...</span></span>
 <span><span class="co">#&gt; Message: Initial setup </span></span>
-<span><span class="co">#&gt; Time: 2026-12-23 21:54:15 </span></span>
+<span><span class="co">#&gt; Time: 2026-12-23 23:28:16 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
 <span><span class="co">#&gt; &lt;Automerge Change&gt;</span></span>
-<span><span class="co">#&gt; Hash: 38 de 5d 6e ...</span></span>
+<span><span class="co">#&gt; Hash: 1c fa 61 f3 ...</span></span>
 <span><span class="co">#&gt; Message: Set version </span></span>
-<span><span class="co">#&gt; Time: 2026-12-23 21:54:15</span></span>
+<span><span class="co">#&gt; Time: 2026-12-23 23:28:16</span></span>
 <span></span>
 <span><span class="co"># Inspect each change - no parsing needed</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">history</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -628,20 +628,20 @@ inspect this with the change introspection functions:</p>
 <span><span class="co"># Extract many fields from the same change</span></span>
 <span><span class="va">change</span> <span class="op">&lt;-</span> <span class="va">history</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/am_change_hash.html">am_change_hash</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># Unique 32-byte hash</span></span>
-<span><span class="co">#&gt;  [1] 38 de 5d 6e 8c 8f bd 57 ec 29 1d 5a 20 27 49 75 52 0a 30 c0 a0 13</span></span>
-<span><span class="co">#&gt; [23] 8f 58 3c 83 82 6d c6 8a c1 e8</span></span>
+<span><span class="co">#&gt;  [1] 1c fa 61 f3 70 ea 0f 01 85 cb e5 82 c8 e6 a3 dd c9 86 45 52 4b be</span></span>
+<span><span class="co">#&gt; [23] 13 4e fb fd 54 4a c4 ca a3 d8</span></span>
 <span><span class="fu"><a href="../reference/am_change_message.html">am_change_message</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>  <span class="co"># Commit message</span></span>
 <span><span class="co">#&gt; [1] "Set version"</span></span>
 <span><span class="fu"><a href="../reference/am_change_time.html">am_change_time</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># Timestamp</span></span>
-<span><span class="co">#&gt; [1] "2026-12-23 21:54:15 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-23 23:28:16 UTC"</span></span>
 <span><span class="fu"><a href="../reference/am_change_seq.html">am_change_seq</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>      <span class="co"># Sequence number</span></span>
 <span><span class="co">#&gt; [1] 2</span></span>
 <span><span class="fu"><a href="../reference/am_change_actor_id.html">am_change_actor_id</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span> <span class="co"># Who made the change</span></span>
-<span><span class="co">#&gt;  [1] 06 59 e0 ee 0f 55 2a e9 ac f2 0a 28 a7 f6 7e d3</span></span>
+<span><span class="co">#&gt;  [1] da 7c 0d be fd d1 2a dc 7a b7 08 b4 4c ce c1 f7</span></span>
 <span><span class="fu"><a href="../reference/am_change_deps.html">am_change_deps</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># Parent change hashes</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt;  [1] ac 57 c8 43 ed 41 1f e3 2b d5 29 a7 71 29 00 0f 69 e9 eb 27 55 f3</span></span>
-<span><span class="co">#&gt; [23] 70 6d 40 40 c9 00 08 1d 33 7d</span></span>
+<span><span class="co">#&gt;  [1] e1 87 de 3b 53 13 85 a5 d2 f5 e3 47 02 b9 dd 63 e3 9e ca 70 40 c9</span></span>
+<span><span class="co">#&gt; [23] b8 5d 1e 0b f1 f1 9d aa e8 7c</span></span>
 <span><span class="fu"><a href="../reference/am_change_size.html">am_change_size</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># Number of operations</span></span>
 <span><span class="co">#&gt; [1] 1</span></span>
 <span></span>

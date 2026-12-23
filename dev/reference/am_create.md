@@ -40,7 +40,7 @@ its own document with `am_create()` and synchronize changes via
 doc1 <- am_create()
 doc1
 #> <Automerge Document>
-#> Actor: 151758d022c5234dc805a9d8132591b8 
+#> Actor: 672b1906c9f187b8b8fe8f227badda8a 
 #> Root keys: 0 
 
 # Create with custom hex actor ID

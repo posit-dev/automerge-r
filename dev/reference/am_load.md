@@ -30,7 +30,7 @@ bytes <- am_save(doc1)
 doc2 <- am_load(bytes)
 doc2
 #> <Automerge Document>
-#> Actor: b4dde71db7402016b74c730b1f838ff8 
+#> Actor: ecfbb50b286c03cae96b891c470ff457 
 #> Root keys: 0 
 
 # Save to and load from file

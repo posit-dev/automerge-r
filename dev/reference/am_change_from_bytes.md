@@ -50,7 +50,7 @@ bytes <- am_change_to_bytes(history[[1]])
 change <- am_change_from_bytes(bytes)
 change
 #> <Automerge Change>
-#> Hash: 0c 02 00 ea ...
+#> Hash: 97 29 bf 75 ...
 #> Message: Add key 
 am_change_message(change)  # "Add key"
 #> [1] "Add key"

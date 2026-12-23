@@ -48,7 +48,7 @@ doc1 <- am_create()
 doc2 <- am_fork(doc1)
 doc2
 #> <Automerge Document>
-#> Actor: 72744ce69d52d5fc990fe902c645d1cf 
+#> Actor: dcfd71af25467960b278d930bf7ab6db 
 #> Root keys: 0 
 
 # Fork has a different actor ID

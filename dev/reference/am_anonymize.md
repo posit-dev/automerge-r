@@ -39,13 +39,17 @@ anon <- am_anonymize(doc)
 am_length(anon, AM_ROOT)  # 1 (structure preserved)
 #> [1] 1
 am_keys(anon, AM_ROOT)    # key rewritten
-#> [1] "_Y@;Y%"
+#> [1] "a\"%~\"k"
 
 # Deterministic output with a seed
 seed <- as.raw(1:32)
-identical(am_save(am_anonymize(doc, seed)), am_save(am_anonymize(doc, seed)))  # TRUE
+anon1 <- am_anonymize(doc, seed)
+anon2 <- am_anonymize(doc, seed)
+identical(am_save(anon1), am_save(anon2))  # TRUE
 #> [1] TRUE
 
 am_close(doc)
 am_close(anon)
+am_close(anon1)
+am_close(anon2)
 ```

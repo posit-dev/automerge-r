@@ -62,8 +62,8 @@ sigs <- lapply(requests, function(req) am_attestation_sign(req$message, secret))
 am_signatures_insert(doc, lapply(requests, function(req) req$hash), sigs)
 #> [[1]]
 #> [[1]]$hash
-#>  [1] 1e c9 1d 1f e0 72 8b 53 61 cf f0 54 30 c6 31 2c 0b 85 f3 0b 12 c8
-#> [23] 79 1d ea 88 12 5f a2 b1 1f 82
+#>  [1] b3 12 7f 80 f1 17 1d 05 fc 82 5c 64 64 2b 12 fc 53 bf 32 46 be 79
+#> [23] 36 71 cd 7a de df 96 07 a0 78
 #> 
 #> [[1]]$status
 #> [1] "stored"

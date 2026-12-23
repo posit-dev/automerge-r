@@ -41,8 +41,8 @@ deps1
 deps2 <- am_change_deps(history[[2]])
 deps2
 #> [[1]]
-#>  [1] 9e e0 cb 94 13 1a 03 98 84 45 5e 47 e2 21 32 39 03 15 a2 7b 76 9a
-#> [23] 29 0a b3 6e cf ec 6e 60 b8 31
+#>  [1] 65 c7 0b 95 66 d6 88 bc c3 da 06 85 3c a5 e6 c0 8a da 63 16 46 4b
+#> [23] 78 ff 8a 89 00 64 08 fb d4 08
 #> 
 
 am_close(doc)

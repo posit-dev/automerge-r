@@ -41,7 +41,7 @@ am_merge(doc, fork)
 
 am_actors_for_author(doc, "alice")
 #> [[1]]
-#>  [1] 52 b2 d1 66 06 2b bb d1 d8 17 be 77 53 e4 2a db
+#>  [1] 81 26 fd 57 2e a4 ef 74 5b 2b 7c bc 12 85 4c 7c
 #> 
 
 am_close(doc)
