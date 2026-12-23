@@ -75,6 +75,7 @@ test_that("attestation helpers validate their inputs", {
     am_attestation_verify(raw(32), raw(32), raw(63)),
     "raw vector of 64 bytes"
   )
+  expect_error(am_load_attested("data", raw(32)), "raw vector")
 })
 
 test_that("attested documents sign and publish changes end to end", {
@@ -202,8 +203,40 @@ test_that("am_signatures_insert validates its inputs", {
     am_signatures_insert(doc, as.raw(0:31), list(raw(64))),
     "list of raw vectors"
   )
+  expect_error(
+    am_signatures_insert(doc, list(as.raw(0:31)), raw(64)),
+    "list of raw vectors"
+  )
 
   expect_equal(am_signatures_insert(doc, list(), list()), list())
+})
+
+test_that("multiple unpublished changes produce one signing request each", {
+  secret <- am_attestation_keygen()
+  doc <- local_create_attested(am_attestation_author(secret))
+
+  am_put(doc, AM_ROOT, "a", 1)
+  am_commit(doc)
+  am_put(doc, AM_ROOT, "b", 2)
+  am_commit(doc)
+
+  requests <- am_signing_requests(doc)
+  expect_length(requests, 2L)
+  expect_false(identical(requests[[1]]$hash, requests[[2]]$hash))
+
+  sigs <- lapply(requests, function(req) {
+    am_attestation_sign(req$message, secret)
+  })
+  outcomes <- am_signatures_insert(
+    doc,
+    lapply(requests, function(req) req$hash),
+    sigs
+  )
+  expect_equal(
+    vapply(outcomes, `[[`, character(1), "status"),
+    c("stored", "stored")
+  )
+  expect_false(am_has_unpublished_changes(doc))
 })
 
 test_that("attested documents round-trip through attested save and load", {

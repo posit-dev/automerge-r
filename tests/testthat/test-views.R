@@ -192,6 +192,47 @@ test_that("am_diff() reports marks", {
   expect_equal(marks[[1]]$end, 5L)
 })
 
+test_that("am_diff() reports non-boolean mark values", {
+  doc <- local_create()
+  am_put(doc, AM_ROOT, "text", am_text("Hello World"))
+  am_commit(doc)
+  before <- am_view_point(doc)
+
+  text_obj <- am_get(doc, AM_ROOT, "text")
+  am_mark(text_obj, 6, 11, "link", "https://example.com")
+  am_commit(doc)
+
+  mark_patches <- Filter(
+    function(p) p$action == "mark",
+    am_diff(doc, before)
+  )
+  marks <- mark_patches[[1]]$marks
+  expect_length(marks, 1)
+  expect_equal(marks[[1]]$name, "link")
+  expect_equal(marks[[1]]$value, "https://example.com")
+  expect_equal(marks[[1]]$start, 6L)
+  expect_equal(marks[[1]]$end, 11L)
+})
+
+test_that("am_diff() reports the marks active over a splice", {
+  doc <- local_create()
+  am_put(doc, AM_ROOT, "text", am_text("Hello World"))
+  am_commit(doc)
+
+  text_obj <- am_get(doc, AM_ROOT, "text")
+  am_mark(text_obj, 0, 5, "bold", TRUE)
+  am_commit(doc)
+  before <- am_view_point(doc)
+
+  am_text_splice(text_obj, 2, 0, "X")
+  am_commit(doc)
+
+  patches <- am_diff(doc, before)
+  expect_length(patches, 1)
+  expect_equal(patches[[1]]$action, "splice")
+  expect_equal(patches[[1]]$marks, list(bold = TRUE))
+})
+
 test_that("am_diff() materializes the empty-to-current transition", {
   doc <- local_create()
   am_put(doc, AM_ROOT, "key", "value")
@@ -318,6 +359,13 @@ test_that("am_view_at() validates heads", {
 
   expect_error(am_view_at(doc, "not-heads"), "list of raw vectors")
   expect_error(am_view_at(doc, list("a")), "raw vectors")
+})
+
+test_that("am_view_heads() validates its input", {
+  doc <- local_create()
+
+  expect_error(am_view_heads(doc), "am_view_point")
+  expect_error(am_view_heads("view"), "am_view_point")
 })
 
 test_that("view points print", {

@@ -84,6 +84,21 @@ test_that("author queries work across synced documents", {
   )
 })
 
+test_that("am_author_for_actor() accepts hex string actor IDs", {
+  doc <- local_create()
+  fork <- local_fork_author(doc, "alice")
+  am_put(fork, AM_ROOT, "key", "value")
+  am_commit(fork)
+  am_merge(doc, fork)
+
+  expect_equal(
+    am_author_for_actor(doc, am_get_actor_hex(fork)),
+    charToRaw("alice")
+  )
+  expect_error(am_author_for_actor(doc, 42), "hex")
+  expect_error(am_author_for_actor(doc, "zz"), "invalid actor ID")
+})
+
 test_that("author lookups return empty results for unknown identities", {
   doc <- local_create()
   am_put(doc, AM_ROOT, "key", "value")
