@@ -23,8 +23,6 @@ knitr::opts_chunk$set(
 
 Conflict-free data synchronization for R
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/posit-dev/automerge-r)
-
 `automerge` brings [Automerge](https://automerge.org/) CRDTs (Conflict-free Replicated Data Types) to R, enabling automatic merging of concurrent changes across distributed systems without conflicts. Work offline, collaborate in real-time, or sync across platforms—changes merge automatically.
 
 ## Why Automerge?
