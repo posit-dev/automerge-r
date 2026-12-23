@@ -100,6 +100,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"C_am_diff_incremental", (DL_FUNC) &C_am_diff_incremental, 1},
     {"C_am_update_diff_cursor", (DL_FUNC) &C_am_update_diff_cursor, 1},
     {"C_am_reset_diff_cursor", (DL_FUNC) &C_am_reset_diff_cursor, 1},
+    // Fragment operations
+    {"C_am_fragments", (DL_FUNC) &C_am_fragments, 3},
+    {"C_am_fragments_since", (DL_FUNC) &C_am_fragments_since, 4},
+    {"C_am_get_fragment", (DL_FUNC) &C_am_get_fragment, 2},
+    {"C_am_bundle_fragments", (DL_FUNC) &C_am_bundle_fragments, 2},
+    {"C_am_apply_fragments", (DL_FUNC) &C_am_apply_fragments, 2},
     // Attestation and signature operations
     {"C_am_doc_create_attested", (DL_FUNC) &C_am_doc_create_attested, 1},
     {"C_am_load_attested", (DL_FUNC) &C_am_load_attested, 2},

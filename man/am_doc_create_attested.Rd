@@ -21,6 +21,11 @@ Committed changes remain unpublished drafts until a valid signature made
 with the corresponding secret key is inserted with
 \code{\link[=am_signatures_insert]{am_signatures_insert()}}.
 }
+\details{
+Attested documents do not support the sync protocol (\code{\link[=am_sync]{am_sync()}} et
+al.); transfer their history with \code{\link[=am_save]{am_save()}} / \code{\link[=am_load_attested]{am_load_attested()}} or
+by merging with another attested document via \code{\link[=am_merge]{am_merge()}} instead.
+}
 \examples{
 secret <- am_attestation_keygen()
 author <- am_attestation_author(secret)

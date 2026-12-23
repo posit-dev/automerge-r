@@ -13,6 +13,7 @@ use crate::change::AMchange;
 use crate::cursor::AMcursor;
 use crate::doc::mark::AMmark;
 use crate::doc::AMdoc;
+use crate::fragments::AMfragment;
 use crate::index::{AMidxType, AMindex};
 use crate::obj::AMobjId;
 use crate::result::{to_result, AMresult};
@@ -38,6 +39,7 @@ pub enum Value {
     ChangeHash(am::ChangeHash),
     Cursor(AMcursor),
     Doc(RefCell<AMdoc>),
+    Fragment(AMfragment),
     Mark(AMmark),
     Patch(AMpatch),
     SignatureOutcome(AMsignatureOutcome),
@@ -170,6 +172,12 @@ impl From<am::ChangeHash> for Value {
 impl From<am::Cursor> for Value {
     fn from(cursor: am::Cursor) -> Self {
         Self::Cursor(AMcursor::new(cursor))
+    }
+}
+
+impl From<am::Fragment> for Value {
+    fn from(fragment: am::Fragment) -> Self {
+        Self::Fragment(AMfragment::new(fragment))
     }
 }
 
@@ -500,6 +508,23 @@ impl<'a> TryFrom<&'a Value> for &'a AMmark {
 
         match value {
             Mark(mark) => Ok(mark),
+            _ => Err(InvalidValueType {
+                expected: type_name::<Self>().to_string(),
+                unexpected: type_name::<self::Value>().to_string(),
+            }),
+        }
+    }
+}
+
+impl<'a> TryFrom<&'a Value> for &'a AMfragment {
+    type Error = am::AutomergeError;
+
+    fn try_from(value: &'a Value) -> Result<Self, Self::Error> {
+        use self::Value::*;
+        use am::AutomergeError::InvalidValueType;
+
+        match value {
+            Fragment(fragment) => Ok(fragment),
             _ => Err(InvalidValueType {
                 expected: type_name::<Self>().to_string(),
                 unexpected: type_name::<self::Value>().to_string(),
@@ -960,6 +985,23 @@ impl<'a> TryFrom<&'a Item> for &'a AMmark {
     }
 }
 
+impl<'a> TryFrom<&'a Item> for &'a AMfragment {
+    type Error = am::AutomergeError;
+
+    fn try_from(item: &'a Item) -> Result<Self, Self::Error> {
+        use am::AutomergeError::InvalidValueType;
+
+        if let Some(value) = &item.value {
+            value.try_into()
+        } else {
+            Err(InvalidValueType {
+                expected: type_name::<Self>().to_string(),
+                unexpected: type_name::<Option<am::Fragment>>().to_string(),
+            })
+        }
+    }
+}
+
 impl<'a> TryFrom<&'a Item> for &'a AMpatch {
     type Error = am::AutomergeError;
 
@@ -1115,6 +1157,10 @@ impl TryFrom<&Item> for (am::Value<'static>, am::ObjId) {
                     expected,
                     unexpected: type_name::<AMdoc>().to_string(),
                 }),
+                Fragment(_) => Err(InvalidValueType {
+                    expected,
+                    unexpected: type_name::<AMfragment>().to_string(),
+                }),
                 Mark(_) => Err(InvalidValueType {
                     expected,
                     unexpected: type_name::<AMmark>().to_string(),
@@ -1261,6 +1307,12 @@ impl From<Mark> for AMitem {
     }
 }
 
+impl From<am::Fragment> for AMitem {
+    fn from(fragment: am::Fragment) -> Self {
+        Value::from(fragment).into()
+    }
+}
+
 impl From<am::ViewPoint> for AMitem {
     fn from(view_point: am::ViewPoint) -> Self {
         Value::from(view_point).into()
@@ -1350,6 +1402,14 @@ impl<'a> TryFrom<&'a mut AMitem> for &'a mut AMdoc {
 }
 
 impl<'a> TryFrom<&'a AMitem> for &'a AMmark {
+    type Error = am::AutomergeError;
+
+    fn try_from(item: &'a AMitem) -> Result<Self, Self::Error> {
+        item.as_ref().try_into()
+    }
+}
+
+impl<'a> TryFrom<&'a AMitem> for &'a AMfragment {
     type Error = am::AutomergeError;
 
     fn try_from(item: &'a AMitem) -> Result<Self, Self::Error> {
@@ -1475,6 +1535,8 @@ pub enum AMvalType {
     Doc = 1 << 8,
     /// A 64-bit float value.
     F64 = 1 << 9,
+    /// A fragment value.
+    Fragment = 1 << 24,
     /// A 64-bit signed integer value.
     Int = 1 << 10,
     /// A mark.
@@ -1546,6 +1608,7 @@ impl From<&Value> for AMvalType {
             ChangeHash(_) => Self::ChangeHash,
             Cursor(_) => Self::Cursor,
             Doc(_) => Self::Doc,
+            Fragment(_) => Self::Fragment,
             Mark(_) => Self::Mark,
             Patch(_) => Self::Patch,
             SignatureOutcome(_) => Self::SignatureOutcome,
@@ -2136,6 +2199,35 @@ pub unsafe extern "C" fn AMitemToMark(item: *const AMitem, value: *mut *const AM
         if let Ok(mark) = <&AMmark>::try_from(item) {
             if !value.is_null() {
                 *value = mark;
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// \memberof AMitem
+/// \brief Gets the fragment value of an item.
+///
+/// \param[in] item A pointer to an `AMitem` struct.
+/// \param[out] value A pointer to an `AMfragment` struct pointer.
+/// \return `true` if `AMitemValType(`\p item `) == AM_VAL_TYPE_FRAGMENT` and
+///         \p *value has been reassigned, `false` otherwise.
+/// \pre \p item `!= NULL`
+/// \internal
+///
+/// # Safety
+/// item must be a valid pointer to an AMitem
+/// value must be a valid pointer to an AMfragment pointer
+#[no_mangle]
+pub unsafe extern "C" fn AMitemToFragment(
+    item: *const AMitem,
+    value: *mut *const AMfragment,
+) -> bool {
+    if let Some(item) = item.as_ref() {
+        if let Ok(fragment) = <&AMfragment>::try_from(item) {
+            if !value.is_null() {
+                *value = fragment;
                 return true;
             }
         }

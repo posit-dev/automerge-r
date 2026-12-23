@@ -5,6 +5,7 @@ mod byte_span;
 mod change;
 mod cursor;
 mod doc;
+mod fragments;
 mod index;
 mod item;
 mod items;

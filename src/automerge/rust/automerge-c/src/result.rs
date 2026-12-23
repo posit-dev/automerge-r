@@ -126,6 +126,15 @@ impl From<am::iter::MapRange<'static>> for AMresult {
     }
 }
 
+impl From<Option<am::Fragment>> for AMresult {
+    fn from(maybe: Option<am::Fragment>) -> Self {
+        match maybe {
+            Some(fragment) => Self::item(fragment.into()),
+            None => Self::default(),
+        }
+    }
+}
+
 impl From<Option<am::Change>> for AMresult {
     fn from(maybe: Option<am::Change>) -> Self {
         Self::item(match maybe {
@@ -226,7 +235,12 @@ impl From<&[am::Author<'static>]> for AMresult {
 
 impl From<Vec<am::ActorId>> for AMresult {
     fn from(actor_ids: Vec<am::ActorId>) -> Self {
-        Self::items(actor_ids.into_iter().map(|actor_id| actor_id.into()).collect())
+        Self::items(
+            actor_ids
+                .into_iter()
+                .map(|actor_id| actor_id.into())
+                .collect(),
+        )
     }
 }
 
