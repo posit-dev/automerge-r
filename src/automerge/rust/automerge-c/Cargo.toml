@@ -22,3 +22,6 @@ smol_str = "0.2"
 
 [build-dependencies]
 cbindgen = { version = "^0.29", default-features = false }
+
+[lints]
+workspace = true

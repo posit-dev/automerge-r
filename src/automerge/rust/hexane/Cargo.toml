@@ -24,6 +24,6 @@ leb128 = "^0.2.5"
 thiserror = "^2.0.12"
 bijoux = { version = "^0.3.1", optional = true, default-features = false, features = ["u64", "i64"] }
 
-[profile.release]
-debug = true
+[lints]
+workspace = true
 
