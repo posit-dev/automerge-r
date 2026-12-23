@@ -79,6 +79,36 @@ static const R_CallMethodDef CallEntries[] = {
     // v1.2 Sync serialization
     {"C_am_sync_state_encode", (DL_FUNC) &C_am_sync_state_encode, 1},
     {"C_am_sync_state_decode", (DL_FUNC) &C_am_sync_state_decode, 1},
+    // Anonymization and publication state
+    {"C_am_anonymize", (DL_FUNC) &C_am_anonymize, 2},
+    {"C_am_has_unpublished_changes", (DL_FUNC) &C_am_has_unpublished_changes, 1},
+    {"C_am_published_heads", (DL_FUNC) &C_am_published_heads, 1},
+    // Author identity and masking
+    {"C_am_fork_author", (DL_FUNC) &C_am_fork_author, 2},
+    {"C_am_authors", (DL_FUNC) &C_am_authors, 1},
+    {"C_am_author", (DL_FUNC) &C_am_author, 1},
+    {"C_am_author_for_actor", (DL_FUNC) &C_am_author_for_actor, 2},
+    {"C_am_actors_for_author", (DL_FUNC) &C_am_actors_for_author, 2},
+    {"C_am_author_mask", (DL_FUNC) &C_am_author_mask, 3},
+    {"C_am_author_reveal", (DL_FUNC) &C_am_author_reveal, 2},
+    {"C_am_author_is_masked", (DL_FUNC) &C_am_author_is_masked, 2},
+    // View and diff operations
+    {"C_am_view_point", (DL_FUNC) &C_am_view_point, 1},
+    {"C_am_view_at", (DL_FUNC) &C_am_view_at, 2},
+    {"C_am_view_heads", (DL_FUNC) &C_am_view_heads, 1},
+    {"C_am_diff", (DL_FUNC) &C_am_diff, 3},
+    {"C_am_diff_incremental", (DL_FUNC) &C_am_diff_incremental, 1},
+    {"C_am_update_diff_cursor", (DL_FUNC) &C_am_update_diff_cursor, 1},
+    {"C_am_reset_diff_cursor", (DL_FUNC) &C_am_reset_diff_cursor, 1},
+    // Attestation and signature operations
+    {"C_am_doc_create_attested", (DL_FUNC) &C_am_doc_create_attested, 1},
+    {"C_am_load_attested", (DL_FUNC) &C_am_load_attested, 2},
+    {"C_am_signing_requests", (DL_FUNC) &C_am_signing_requests, 1},
+    {"C_am_signatures_insert", (DL_FUNC) &C_am_signatures_insert, 3},
+    {"C_am_attestation_keygen", (DL_FUNC) &C_am_attestation_keygen, 0},
+    {"C_am_attestation_author", (DL_FUNC) &C_am_attestation_author, 1},
+    {"C_am_attestation_sign", (DL_FUNC) &C_am_attestation_sign, 2},
+    {"C_am_attestation_verify", (DL_FUNC) &C_am_attestation_verify, 3},
     // Helper functions
     {"C_get_doc_from_objid", (DL_FUNC) &C_get_doc_from_objid, 1},
     {NULL, NULL, 0}

@@ -648,3 +648,89 @@ am_save_incremental <- function(doc) {
 am_load_incremental <- function(doc, data) {
   invisible(.Call(C_am_load_incremental, doc, data))
 }
+
+#' Anonymize a document
+#'
+#' Returns a copy of a document with its content and history anonymized.
+#' The copy preserves the document structure — map keys are replaced but the
+#' set of keys, list lengths and text lengths are retained — while all
+#' scalar values, actor IDs, commit messages, timestamps and change hashes
+#' are rewritten. Pending operations are committed first.
+#'
+#' @inheritParams am_put
+#' @param seed `NULL` (default) for random output, or a 32-byte raw vector
+#'   for deterministic output: anonymizing the same document with the same
+#'   seed always produces the same result.
+#'
+#' @return A new Automerge document with class `c("am_doc", "automerge")`.
+#'
+#' @export
+#' @examples
+#' doc <- am_create()
+#' am_put(doc, AM_ROOT, "secret", "sensitive")
+#' am_commit(doc, "private message")
+#'
+#' anon <- am_anonymize(doc)
+#' am_length(anon, AM_ROOT)  # 1 (structure preserved)
+#' am_keys(anon, AM_ROOT)    # key rewritten
+#'
+#' # Deterministic output with a seed
+#' seed <- as.raw(1:32)
+#' identical(am_save(am_anonymize(doc, seed)), am_save(am_anonymize(doc, seed)))  # TRUE
+#'
+#' am_close(doc)
+#' am_close(anon)
+#'
+am_anonymize <- function(doc, seed = NULL) {
+  .Call(C_am_anonymize, doc, seed)
+}
+
+#' Test whether a document has unpublished changes
+#'
+#' Reports whether locally committed changes remain unpublished. In an
+#' unattested document this is always `FALSE`, as publication state only
+#' exists for attested documents.
+#'
+#' @inheritParams am_put
+#'
+#' @return `TRUE` if there are unpublished changes, otherwise `FALSE`.
+#'
+#' @seealso [am_published_heads()]
+#'
+#' @export
+#' @examples
+#' doc <- am_create()
+#' am_has_unpublished_changes(doc)  # FALSE
+#'
+#' am_close(doc)
+#'
+am_has_unpublished_changes <- function(doc) {
+  .Call(C_am_has_unpublished_changes, doc)
+}
+
+#' Get the published heads of a document
+#'
+#' Returns the published heads of a document, committing any pending
+#' operations first. In an unattested document these are the document's
+#' current heads.
+#'
+#' @inheritParams am_put
+#'
+#' @return A list of raw vectors (change hashes), or an empty list if the
+#'   document has no changes.
+#'
+#' @seealso [am_get_heads()], [am_has_unpublished_changes()]
+#'
+#' @export
+#' @examples
+#' doc <- am_create()
+#' am_put(doc, AM_ROOT, "key", "value")
+#' am_commit(doc)
+#'
+#' am_published_heads(doc)
+#'
+#' am_close(doc)
+#'
+am_published_heads <- function(doc) {
+  .Call(C_am_published_heads, doc)
+}

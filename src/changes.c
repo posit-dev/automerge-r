@@ -180,26 +180,7 @@ SEXP C_am_change_deps(SEXP change_ptr) {
         CHECK_RESULT(deps_result, AM_VAL_TYPE_CHANGE_HASH);
     }
 
-    AMitems items = AMresultItems(deps_result);
-    size_t count = AMitemsSize(&items);
-
-    SEXP deps_list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *dep_item = AMitemsNext(&items, 1);
-        if (!dep_item) break;
-
-        AMbyteSpan hash;
-        AMitemToChangeHash(dep_item, &hash);
-
-        SEXP r_hash = Rf_allocVector(RAWSXP, hash.count);
-        memcpy(RAW(r_hash), hash.src, hash.count);
-        SET_VECTOR_ELT(deps_list, i, r_hash);
-    }
-
-    AMresultFree(deps_result);
-    UNPROTECT(1);
-    return deps_list;
+    return change_hash_result_to_r_list(deps_result);
 }
 
 /**

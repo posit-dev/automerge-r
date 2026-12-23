@@ -77,9 +77,45 @@ SEXP C_am_commit_empty(SEXP doc_ptr, SEXP message, SEXP time);
 SEXP C_am_save_incremental(SEXP doc_ptr);
 SEXP C_am_load_incremental(SEXP doc_ptr, SEXP data);
 
+// Anonymization and publication state (document.c)
+SEXP C_am_anonymize(SEXP doc_ptr, SEXP seed);
+SEXP C_am_has_unpublished_changes(SEXP doc_ptr);
+SEXP C_am_published_heads(SEXP doc_ptr);
+
+// Author identity and masking (authors.c)
+SEXP C_am_fork_author(SEXP doc_ptr, SEXP author);
+SEXP C_am_authors(SEXP doc_ptr);
+SEXP C_am_author(SEXP doc_ptr);
+SEXP C_am_author_for_actor(SEXP doc_ptr, SEXP actor_id);
+SEXP C_am_actors_for_author(SEXP doc_ptr, SEXP author);
+SEXP C_am_author_mask(SEXP doc_ptr, SEXP author, SEXP heads);
+SEXP C_am_author_reveal(SEXP doc_ptr, SEXP author);
+SEXP C_am_author_is_masked(SEXP doc_ptr, SEXP author);
+
+// View and diff operations (views.c)
+SEXP C_am_view_point(SEXP doc_ptr);
+SEXP C_am_view_at(SEXP doc_ptr, SEXP heads);
+SEXP C_am_view_heads(SEXP view_ptr);
+SEXP C_am_diff(SEXP doc_ptr, SEXP before_ptr, SEXP after_ptr);
+SEXP C_am_diff_incremental(SEXP doc_ptr);
+SEXP C_am_update_diff_cursor(SEXP doc_ptr);
+SEXP C_am_reset_diff_cursor(SEXP doc_ptr);
+
+// Attestation and signature operations (attestation.c)
+SEXP C_am_doc_create_attested(SEXP author);
+SEXP C_am_load_attested(SEXP data, SEXP author);
+SEXP C_am_signing_requests(SEXP doc_ptr);
+SEXP C_am_signatures_insert(SEXP doc_ptr, SEXP hashes, SEXP signatures);
+SEXP C_am_attestation_keygen(void);
+SEXP C_am_attestation_author(SEXP secret);
+SEXP C_am_attestation_sign(SEXP message, SEXP secret);
+SEXP C_am_attestation_verify(SEXP author, SEXP hash, SEXP signature);
+
 // Shared helpers
 AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results);
 AMitems* resolve_heads(SEXP heads, AMitems *heads_items_out, AMresult **heads_result_out);
+SEXP change_hash_result_to_r_list(AMresult *result);
+SEXP am_item_to_r(AMitem *item, SEXP parent_doc_sexp, SEXP parent_result_sexp);
 
 // Object operations (objects.c)
 SEXP C_am_put(SEXP doc_ptr, SEXP obj_ptr, SEXP key_or_pos, SEXP value);
@@ -145,12 +181,16 @@ const AMobjId *get_objid(SEXP obj_ptr);
 SEXP get_doc_from_objid(SEXP obj_ptr);  // Extract doc from am_object protection chain
 SEXP C_get_doc_from_objid(SEXP obj_ptr);  // Exported for R .Call() interface
 SEXP wrap_am_result(AMresult *result, SEXP parent_doc_sexp);
+SEXP wrap_doc_result(AMresult *result);
 SEXP am_wrap_objid(const AMobjId *obj_id, SEXP parent_result_sexp);
 SEXP am_wrap_nested_object(const AMobjId *obj_id, SEXP parent_result_sexp);
 
 // Error handling (errors.c)
+// Matches the automerge core NotAttested error message
+#define AM_NOT_ATTESTED_MSG "operation requires an attested document"
 void check_result_impl(AMresult *result, AMvalType expected_type,
                        const char *file, int line);
+void am_stop_not_attested(void);
 
 /**
  * CHECK_RESULT macro - validates AMresult and expected type.

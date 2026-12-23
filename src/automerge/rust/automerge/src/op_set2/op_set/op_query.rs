@@ -1,5 +1,6 @@
 use super::visible::VisIter;
-use super::{MarkIter, NoMarkIter, Op, OpIter, OpSet, TopOpIter, VisibleOpIter};
+use super::{MarkIter, NoMarkIter, Op, OpIter, OpSet, VisibleOpIter};
+use crate::automerge::view::ReadAt;
 use crate::iter::tools::SkipIter;
 use crate::marks::MarkSet;
 use crate::types::Clock;
@@ -26,10 +27,6 @@ pub(crate) trait OpQuery<'a>: OpQueryTerm<'a> + Clone {
         NoMarkIter::new(self)
     }
 
-    fn top_ops(self) -> TopOpIter<'a, Self> {
-        TopOpIter::new(self)
-    }
-
     #[cfg(test)]
     fn key_ops(self) -> KeyOpIter<'a, Self> {
         KeyOpIter::new(self)
@@ -39,9 +36,18 @@ pub(crate) trait OpQuery<'a>: OpQueryTerm<'a> + Clone {
         VisibleOpIter::new(self, clock)
     }
 
-    fn visible(self, op_set: &'a OpSet, clock: Option<&Clock>) -> FixCounters<'a, Self> {
-        let vis = VisIter::new(op_set, clock, self.range());
-        FixCounters::new(SkipIter::new(self, vis), clock)
+    /// Restrict this query to the ops visible under `read`, with counter
+    /// values summed accordingly.
+    ///
+    /// A current read uses the op set's indexes whether or not a mask is
+    /// present, while historical reads will use the supplied clock.
+    fn visible(
+        self,
+        op_set: &'a OpSet,
+        read: &ReadAt<'_>,
+    ) -> FixCounters<'a, SkipIter<Self, VisIter<'a>>> {
+        let vis = VisIter::new(op_set, read.historical(), self.range());
+        FixCounters::new(SkipIter::new(self, vis), read.historical().cloned(), op_set)
     }
 }
 
@@ -55,28 +61,126 @@ impl<'a> OpQueryTerm<'a> for OpIter<'a> {
     }
 }
 
-impl<'a, I: OpQueryTerm<'a> + Clone> OpQuery<'a> for I {}
+impl<'a, I, S> OpQueryTerm<'a> for SkipIter<I, S>
+where
+    I: OpQueryTerm<'a> + Clone,
+    S: crate::iter::tools::Skipper + std::fmt::Debug,
+{
+    fn get_marks(&self) -> Option<&Arc<MarkSet>> {
+        None
+    }
 
-pub(crate) struct FixCounters<'a, T: OpQuery<'a>> {
-    iter: SkipIter<T, VisIter<'a>>,
-    clock: Option<Clock>,
+    fn range(&self) -> Range<usize> {
+        self.inner().range()
+    }
 }
 
-impl<'a, T: OpQuery<'a>> FixCounters<'a, T> {
-    fn new(iter: SkipIter<T, VisIter<'a>>, clock: Option<&Clock>) -> Self {
+impl<'a, I: OpQueryTerm<'a> + Clone> OpQuery<'a> for I {}
+
+#[derive(Clone, Debug)]
+pub(crate) struct FixCounters<'a, I> {
+    iter: I,
+    clock: Option<Clock>,
+    op_set: &'a OpSet,
+}
+
+impl<'a, I> FixCounters<'a, I> {
+    pub(crate) fn new(iter: I, clock: Option<Clock>, op_set: &'a OpSet) -> Self {
         Self {
             iter,
-            clock: clock.cloned(),
+            clock,
+            op_set,
         }
     }
 }
 
-impl<'a, T: OpQuery<'a>> Iterator for FixCounters<'a, T> {
+impl<'a, I> Iterator for FixCounters<'a, I>
+where
+    I: Iterator<Item = Op<'a>>,
+{
     type Item = Op<'a>;
 
     fn next(&mut self) -> Option<Self::Item> {
         let mut op = self.iter.next()?;
-        op.fix_counter(self.clock.as_ref());
+        if self.clock.is_none() {
+            op.set_counter_from_index(self.op_set);
+        } else {
+            op.fix_counter(self.clock.as_ref());
+        }
         Some(op)
+    }
+}
+
+impl<'a, I> OpQueryTerm<'a> for FixCounters<'a, I>
+where
+    I: OpQueryTerm<'a>,
+{
+    fn get_marks(&self) -> Option<&Arc<MarkSet>> {
+        self.iter.get_marks()
+    }
+
+    fn range(&self) -> Range<usize> {
+        self.iter.range()
+    }
+}
+
+#[cfg(test)]
+impl<'a, I> FixCounters<'a, I> {
+    pub(crate) fn inner(&self) -> &I {
+        &self.iter
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! `OpQuery::visible` must use the visibility index for any current
+    //! read, masked or not, and scan only for a historical read. See the
+    //! tests on `TopOps` for the same invariant on the top-op iterator.
+
+    use super::OpQuery;
+    use crate::op_set2::op_set::VisIter;
+    use crate::transaction::Transactable;
+    use crate::{Author, AutoCommit, ROOT};
+
+    fn author(n: u8) -> Author<'static> {
+        Author::from(vec![n])
+    }
+
+    /// A two-author map, masked at its heads so that a mask is present but
+    /// nothing is hidden.
+    fn masked_doc() -> AutoCommit {
+        let mut doc = AutoCommit::from_config(crate::Config::default().author(Some(author(1))));
+        doc.put(ROOT, "k", 1).unwrap();
+        doc.commit();
+        doc = doc.fork_with_author(Some(author(2))).unwrap();
+        doc.put(ROOT, "k", 2).unwrap();
+        doc.commit();
+        let heads = doc.get_heads();
+        doc.mask_author(author(2), &heads);
+        doc
+    }
+
+    #[test]
+    fn masked_current_read_uses_the_indexes() {
+        let mut doc = masked_doc();
+        assert!(doc.is_author_masked(&author(2)));
+        let am = doc.document();
+        let obj = am.exid_to_obj(&ROOT).unwrap();
+        let range = am.ops().prop_range(&obj.id, "k");
+        let read = am.read_current();
+        let visible = am.ops().iter_range(&range).visible(am.ops(), &read);
+        assert!(matches!(visible.inner().skipper(), VisIter::Indexed(_)));
+    }
+
+    #[test]
+    fn historical_read_scans() {
+        let mut doc = masked_doc();
+        let heads = vec![doc.get_changes(&[])[0].hash()];
+        let am = doc.document();
+        let obj = am.exid_to_obj(&ROOT).unwrap();
+        let range = am.ops().prop_range(&obj.id, "k");
+        let read = am.read_at(Some(&crate::ViewPoint::from(&heads)));
+        let visible = am.ops().iter_range(&range).visible(am.ops(), &read);
+        assert!(matches!(visible.inner().skipper(), VisIter::Scan(_)));
     }
 }

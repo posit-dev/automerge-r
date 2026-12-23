@@ -229,8 +229,9 @@ static void populate_object_from_r_list(AMdoc *doc, const AMobjId *obj_id,
 /**
  * Convert AMitem to R value.
  * Handles type conversion from Automerge to R.
+ * Shared with views.c for diff patch values.
  */
-static SEXP am_item_to_r(AMitem *item, SEXP parent_doc_sexp, SEXP parent_result_sexp) {
+SEXP am_item_to_r(AMitem *item, SEXP parent_doc_sexp, SEXP parent_result_sexp) {
     AMvalType val_type = AMitemValType(item);
     SEXP result;
 

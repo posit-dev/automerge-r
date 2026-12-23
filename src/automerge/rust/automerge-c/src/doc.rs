@@ -66,6 +66,37 @@ impl DerefMut for AMdoc {
 }
 
 /// \memberof AMdoc
+/// \brief Returns a copy of a document with its content and history
+///        anonymized, committing any pending operations first.
+///
+/// \param[in] doc A pointer to an `AMdoc` struct.
+/// \param[in] seed A pointer to a 32-byte `AMbyteSpan` struct for
+///                 deterministic output or `NULL` for a random seed.
+/// \return A pointer to an `AMresult` struct with an `AM_VAL_TYPE_DOC` item.
+/// \pre \p doc `!= NULL`
+/// \warning The returned `AMresult` struct pointer must be passed to
+///          `AMresultFree()` in order to avoid a memory leak.
+/// \internal
+///
+/// # Safety
+/// doc must be a valid pointer to an AMdoc
+/// seed must be a valid pointer to an AMbyteSpan or std::ptr::null()
+#[no_mangle]
+pub unsafe extern "C" fn AManonymize(doc: *mut AMdoc, seed: *const AMbyteSpan) -> *mut AMresult {
+    let doc = to_doc_mut!(doc);
+    match seed.as_ref() {
+        Some(seed) => {
+            let slice: &[u8] = seed.into();
+            match <[u8; 32]>::try_from(slice) {
+                Ok(seed) => to_result(doc.anonymize_with_seed(seed)),
+                Err(_) => AMresult::error("Anonymization seed must be exactly 32 bytes").into(),
+            }
+        }
+        None => to_result(doc.anonymize()),
+    }
+}
+
+/// \memberof AMdoc
 /// \brief Applies a sequence of changes to a document.
 ///
 /// \param[in] doc A pointer to an `AMdoc` struct.
@@ -123,10 +154,11 @@ pub unsafe extern "C" fn AMclone(doc: *const AMdoc) -> *mut AMresult {
 /// # Safety
 /// actor_id must be a valid pointer to an AMactorId or std::ptr::null()
 #[no_mangle]
+#[allow(deprecated)]
 pub unsafe extern "C" fn AMcreate(actor_id: *const AMactorId) -> *mut AMresult {
     to_result(match actor_id.as_ref() {
         Some(actor_id) => am::AutoCommit::new().with_actor(actor_id.as_ref().clone()),
-        None => am::AutoCommit::new(),
+        None => Ok(am::AutoCommit::new()),
     })
 }
 
@@ -281,7 +313,10 @@ pub unsafe extern "C" fn AMgenerateSyncMessage(
 ) -> *mut AMresult {
     let doc = to_doc_mut!(doc);
     let sync_state = to_sync_state_mut!(sync_state);
-    to_result(doc.sync().generate_sync_message(sync_state.as_mut()))
+    to_result(
+        doc.sync()
+            .map(|sync| sync.generate_sync_message(sync_state.as_mut())),
+    )
 }
 
 /// \memberof AMdoc
@@ -420,7 +455,11 @@ pub unsafe extern "C" fn AMgetCursor(
     match heads.as_ref() {
         None => to_result(doc.get_cursor(obj_id, position, None)),
         Some(heads) => match <Vec<am::ChangeHash>>::try_from(heads) {
-            Ok(heads) => to_result(doc.get_cursor(obj_id, position, Some(heads.as_slice()))),
+            Ok(heads) => to_result(doc.get_cursor(
+                obj_id,
+                position,
+                Some(am::ViewPoint::from(heads.as_slice())),
+            )),
             Err(e) => AMresult::error(&e.to_string()).into(),
         },
     }
@@ -464,9 +503,11 @@ pub unsafe extern "C" fn AMgetCursorPosition(
     match heads.as_ref() {
         None => to_result(doc.get_cursor_position(obj_id, cursor.as_ref(), None)),
         Some(heads) => match <Vec<am::ChangeHash>>::try_from(heads) {
-            Ok(heads) => {
-                to_result(doc.get_cursor_position(obj_id, cursor.as_ref(), Some(heads.as_slice())))
-            }
+            Ok(heads) => to_result(doc.get_cursor_position(
+                obj_id,
+                cursor.as_ref(),
+                Some(am::ViewPoint::from(heads.as_slice())),
+            )),
             Err(e) => AMresult::error(&e.to_string()).into(),
         },
     }
@@ -489,6 +530,49 @@ pub unsafe extern "C" fn AMgetHeads(doc: *mut AMdoc) -> *mut AMresult {
     let doc = to_doc_mut!(doc);
     to_result(Ok::<Vec<am::ChangeHash>, am::AutomergeError>(
         doc.get_heads(),
+    ))
+}
+
+/// \memberof AMdoc
+/// \brief Whether locally committed changes remain unpublished.
+///
+/// \param[in] doc A pointer to an `AMdoc` struct.
+/// \return `true` if \p doc has unpublished changes and `false` otherwise.
+/// \pre \p doc `!= NULL`
+/// \internal
+///
+/// # Safety
+/// doc must be a valid pointer to an AMdoc
+#[no_mangle]
+pub unsafe extern "C" fn AMhasUnpublishedChanges(doc: *const AMdoc) -> bool {
+    match doc.as_ref() {
+        Some(doc) => doc.has_unpublished_changes(),
+        None => false,
+    }
+}
+
+/// \memberof AMdoc
+/// \brief Gets the published heads of a document, committing any pending
+///        operations first.
+///
+/// \details In an unattested document this returns the document's applied
+///          heads.
+///
+/// \param[in] doc A pointer to an `AMdoc` struct.
+/// \return A pointer to an `AMresult` struct with `AM_VAL_TYPE_CHANGE_HASH`
+///         items.
+/// \pre \p doc `!= NULL`
+/// \warning The returned `AMresult` struct pointer must be passed to
+///          `AMresultFree()` in order to avoid a memory leak.
+/// \internal
+///
+/// # Safety
+/// doc must be a valid pointer to an AMdoc
+#[no_mangle]
+pub unsafe extern "C" fn AMpublishedHeads(doc: *mut AMdoc) -> *mut AMresult {
+    let doc = to_doc_mut!(doc);
+    to_result(Ok::<Vec<am::ChangeHash>, am::AutomergeError>(
+        doc.published_heads(),
     ))
 }
 
@@ -796,10 +880,9 @@ pub unsafe extern "C" fn AMreceiveSyncMessage(
     let doc = to_doc_mut!(doc);
     let sync_state = to_sync_state_mut!(sync_state);
     let sync_message = to_sync_message!(sync_message);
-    to_result(
-        doc.sync()
-            .receive_sync_message(sync_state.as_mut(), sync_message.as_ref().clone()),
-    )
+    to_result(doc.sync().and_then(|mut sync| {
+        sync.receive_sync_message(sync_state.as_mut(), sync_message.as_ref().clone())
+    }))
 }
 
 /// \memberof AMdoc
@@ -874,14 +957,14 @@ pub unsafe extern "C" fn AMsaveIncremental(doc: *mut AMdoc) -> *mut AMresult {
 /// doc must be a valid pointer to an AMdoc
 /// actor_id must be a valid pointer to an AMactorId
 #[no_mangle]
+#[allow(deprecated)]
 pub unsafe extern "C" fn AMsetActorId(
     doc: *mut AMdoc,
     actor_id: *const AMactorId,
 ) -> *mut AMresult {
     let doc = to_doc_mut!(doc);
     let actor_id = to_actor_id!(actor_id);
-    doc.set_actor(actor_id.as_ref().clone());
-    to_result(Ok(()))
+    to_result(doc.set_actor(actor_id.as_ref().clone()).map(|_| ()))
 }
 
 /// \memberof AMdoc

@@ -1,3 +1,4 @@
+use crate::automerge::view;
 use crate::automerge::Automerge;
 use crate::exid::ExId;
 use crate::patches::PatchLog;
@@ -69,8 +70,12 @@ impl OwnedTransaction {
     /// Unlike [`super::Transaction::commit`], no `PatchLog` clone is needed — it is moved out.
     pub fn commit(mut self) -> (Automerge, Option<ChangeHash>, PatchLog) {
         let tx = self.inner.take().unwrap();
-        let hash = tx.commit(&mut self.doc, None, None);
-        self.patch_log.finish_transaction(&self.doc.ops().actors);
+        let hash = super::commit_transaction(
+            tx,
+            &mut self.doc,
+            &mut self.patch_log,
+            CommitOptions::default(),
+        );
         (self.doc, hash, self.patch_log)
     }
 
@@ -80,32 +85,31 @@ impl OwnedTransaction {
         options: CommitOptions,
     ) -> (Automerge, Option<ChangeHash>, PatchLog) {
         let tx = self.inner.take().unwrap();
-        let hash = tx.commit(&mut self.doc, options.message, options.time);
-        self.patch_log.finish_transaction(&self.doc.ops().actors);
+        let hash = super::commit_transaction(tx, &mut self.doc, &mut self.patch_log, options);
         (self.doc, hash, self.patch_log)
     }
 
     /// Rollback the transaction, returning the document and number of cancelled ops.
     pub fn rollback(mut self) -> (Automerge, usize) {
         let cancelled = self.inner.take().unwrap().rollback(&mut self.doc);
-        self.patch_log.finish_transaction(&self.doc.ops().actors);
+        self.patch_log.abandon_transaction(self.doc.actors());
         (self.doc, cancelled)
     }
 
     fn do_tx<F, O>(&mut self, f: F) -> O
     where
-        F: FnOnce(&mut TransactionInner, &mut Automerge, &mut PatchLog) -> O,
+        F: for<'e> FnOnce(
+            &mut TransactionInner,
+            &mut Automerge,
+            &mut crate::patches::Events<'e>,
+        ) -> O,
     {
         let tx = self.inner.as_mut().unwrap();
-        f(tx, &mut self.doc, &mut self.patch_log)
+        f(tx, &mut self.doc, &mut self.patch_log.events())
     }
 
-    fn get_scope(&self, heads: Option<&[ChangeHash]>) -> Option<crate::types::Clock> {
-        if let Some(h) = heads {
-            Some(self.doc.clock_at(h))
-        } else {
-            self.inner.as_ref().and_then(|i| i.get_scope().clone())
-        }
+    fn get_scope(&self, at: Option<&crate::ViewPoint>) -> view::ReadAt<'_> {
+        super::get_scope(&self.doc, self.inner.as_ref(), at)
     }
 }
 
@@ -125,7 +129,7 @@ mod tests {
         let (doc, hash, _) = tx.commit();
         assert!(hash.is_some());
         assert_eq!(
-            doc.get(ROOT, "key").unwrap().unwrap().0.to_str().unwrap(),
+            doc.get(ROOT, "key").unwrap().unwrap().0.as_str().unwrap(),
             "value"
         );
     }
@@ -137,7 +141,7 @@ mod tests {
         tx.put(ROOT, "a", "1").unwrap();
         // ReadDoc works on the transaction itself
         let (val, _) = tx.get(ROOT, "a").unwrap().unwrap();
-        assert_eq!(val.to_str().unwrap(), "1");
+        assert_eq!(val.as_str().unwrap(), "1");
         tx.commit();
     }
 
@@ -161,7 +165,7 @@ mod tests {
         let (doc, hash, _) = tx.commit_with(CommitOptions::default().with_message("test commit"));
         assert!(hash.is_some());
         let change = doc.get_change_by_hash(&hash.unwrap()).unwrap();
-        assert_eq!(change.message().map(|s| s.as_str()), Some("test commit"));
+        assert_eq!(change.message(), Some("test commit"));
     }
 
     #[test]
@@ -177,7 +181,7 @@ mod tests {
         let (doc, cancelled) = doc.rollback();
         assert_eq!(cancelled, 0);
         assert_eq!(
-            doc.get(ROOT, "keep").unwrap().unwrap().0.to_str().unwrap(),
+            doc.get(ROOT, "keep").unwrap().unwrap().0.as_str().unwrap(),
             "yes"
         );
     }
@@ -211,7 +215,7 @@ mod tests {
         let mut tx = doc.into_transaction(None, Some(&heads_v1)).unwrap();
         // Should see v=1, not v=2
         let (val, _) = tx.get(ROOT, "v").unwrap().unwrap();
-        assert_eq!(val.to_i64().unwrap(), 1);
+        assert_eq!(val.as_i64().unwrap(), 1);
 
         tx.put(ROOT, "from_v1", true).unwrap();
         let (doc, hash, _) = tx.commit();

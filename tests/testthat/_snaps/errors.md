@@ -12,7 +12,7 @@
       am_load(as.raw(sample(0:255, 100, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 # am_load validates input type
 
@@ -228,7 +228,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -236,7 +236,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -244,7 +244,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -252,7 +252,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -260,7 +260,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -268,7 +268,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -276,7 +276,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -284,7 +284,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -292,7 +292,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 ---
 
@@ -300,7 +300,7 @@
       am_load(as.raw(sample(0:255, 50, replace = TRUE)))
     Condition
       Error in `am_load()`:
-      ! Automerge error at document.c:LINE: unable to parse chunk: failed to parse header: Invalid magic bytes
+      ! Automerge error at document.c:LINE: unable to parse chunk: Invalid magic bytes
 
 # Invalidated sync state is detected
 

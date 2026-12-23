@@ -126,6 +126,15 @@ impl From<am::iter::MapRange<'static>> for AMresult {
     }
 }
 
+impl From<Option<am::Fragment>> for AMresult {
+    fn from(maybe: Option<am::Fragment>) -> Self {
+        match maybe {
+            Some(fragment) => Self::item(fragment.into()),
+            None => Self::default(),
+        }
+    }
+}
+
 impl From<Option<am::Change>> for AMresult {
     fn from(maybe: Option<am::Change>) -> Self {
         Self::item(match maybe {
@@ -141,6 +150,15 @@ impl From<Option<am::sync::Message>> for AMresult {
             Some(message) => message.into(),
             None => Default::default(),
         })
+    }
+}
+
+impl From<Result<Option<am::sync::Message>, am::AutomergeError>> for AMresult {
+    fn from(maybe: Result<Option<am::sync::Message>, am::AutomergeError>) -> Self {
+        match maybe {
+            Ok(maybe) => maybe.into(),
+            Err(e) => Self::error(&e.to_string()),
+        }
     }
 }
 
@@ -177,6 +195,52 @@ impl From<Result<am::AutoCommit, am::AutomergeError>> for AMresult {
             Ok(auto_commit) => Self::item(auto_commit.into()),
             Err(e) => Self::error(&e.to_string()),
         }
+    }
+}
+
+impl From<Result<am::AutoCommit, am::AnonymizeError>> for AMresult {
+    fn from(maybe: Result<am::AutoCommit, am::AnonymizeError>) -> Self {
+        match maybe {
+            Ok(auto_commit) => Self::item(auto_commit.into()),
+            Err(e) => Self::error(&e.to_string()),
+        }
+    }
+}
+
+impl From<am::ViewPoint> for AMresult {
+    fn from(view_point: am::ViewPoint) -> Self {
+        Self::item(view_point.into())
+    }
+}
+
+impl From<Option<am::Author<'_>>> for AMresult {
+    fn from(maybe: Option<am::Author<'_>>) -> Self {
+        match maybe {
+            Some(author) => Self::item(am::Value::bytes(author.as_bytes().to_vec()).into()),
+            None => Self::default(),
+        }
+    }
+}
+
+impl From<&[am::Author<'static>]> for AMresult {
+    fn from(authors: &[am::Author<'static>]) -> Self {
+        Self::items(
+            authors
+                .iter()
+                .map(|author| am::Value::bytes(author.as_bytes().to_vec()).into())
+                .collect(),
+        )
+    }
+}
+
+impl From<Vec<am::ActorId>> for AMresult {
+    fn from(actor_ids: Vec<am::ActorId>) -> Self {
+        Self::items(
+            actor_ids
+                .into_iter()
+                .map(|actor_id| actor_id.into())
+                .collect(),
+        )
     }
 }
 

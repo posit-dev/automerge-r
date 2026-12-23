@@ -203,7 +203,7 @@ EOF
     PKG_LIBS="../am-install/lib/libautomerge.a"
 fi
 
-PKG_LIBS="${PKG_LIBS} -lws2_32 -luserenv -lbcrypt -lntdll"
+PKG_LIBS="${PKG_LIBS} -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization"
 
 echo "Configuration:"
 echo "  PKG_CFLAGS: ${PKG_CFLAGS}"

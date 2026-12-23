@@ -1,3 +1,4 @@
+use crate::automerge::view;
 use crate::exid::ExId;
 use crate::patches::PatchLog;
 use crate::ChangeHash;
@@ -52,7 +53,14 @@ impl<'a> Transaction<'a> {
         args: TransactionArgs,
         opts: CommitOptions,
     ) -> ChangeHash {
-        TransactionInner::empty(doc, args, opts.message, opts.time)
+        let (hash, history) = TransactionInner::empty(doc, args, opts.message, opts.time);
+        if let crate::automerge::HistoryUpdate::BoundaryResolved = history {
+            // No patch log observes this change, but a resolved pending
+            // boundary must still publish the new visibility mask.
+            doc.republish_mask(&mut PatchLog::inactive(), |_| {})
+                .expect("a fresh patch log belongs to any document");
+        }
+        hash
     }
 }
 
@@ -66,8 +74,8 @@ impl Transaction<'_> {
     /// the new heads.
     pub fn commit(mut self) -> (Option<ChangeHash>, PatchLog) {
         let tx = self.inner.take().unwrap();
-        let hash = tx.commit(self.doc, None, None);
-        self.patch_log.finish_transaction(&self.doc.ops().actors);
+        let hash =
+            super::commit_transaction(tx, self.doc, &mut self.patch_log, CommitOptions::default());
         // TODO - remove this clone
         (hash, self.patch_log.clone())
     }
@@ -90,8 +98,7 @@ impl Transaction<'_> {
     /// ```
     pub fn commit_with(mut self, options: CommitOptions) -> (Option<ChangeHash>, PatchLog) {
         let tx = self.inner.take().unwrap();
-        let hash = tx.commit(self.doc, options.message, options.time);
-        self.patch_log.finish_transaction(&self.doc.ops().actors);
+        let hash = super::commit_transaction(tx, self.doc, &mut self.patch_log, options);
         // TODO - remove this clone
         (hash, self.patch_log.clone())
     }
@@ -99,24 +106,24 @@ impl Transaction<'_> {
     /// Undo the operations added in this transaction, returning the number of cancelled
     /// operations.
     pub fn rollback(mut self) -> usize {
-        self.patch_log.finish_transaction(&self.doc.ops().actors);
+        self.patch_log.abandon_transaction(self.doc.actors());
         self.inner.take().unwrap().rollback(self.doc)
     }
 
     fn do_tx<F, O>(&mut self, f: F) -> O
     where
-        F: FnOnce(&mut TransactionInner, &mut Automerge, &mut PatchLog) -> O,
+        F: for<'e> FnOnce(
+            &mut TransactionInner,
+            &mut Automerge,
+            &mut crate::patches::Events<'e>,
+        ) -> O,
     {
         let tx = self.inner.as_mut().unwrap();
-        f(tx, self.doc, &mut self.patch_log)
+        f(tx, self.doc, &mut self.patch_log.events())
     }
 
-    fn get_scope(&self, heads: Option<&[ChangeHash]>) -> Option<crate::types::Clock> {
-        if let Some(h) = heads {
-            Some(self.doc.clock_at(h))
-        } else {
-            self.inner.as_ref().and_then(|i| i.get_scope().clone())
-        }
+    fn get_scope(&self, at: Option<&crate::ViewPoint>) -> view::ReadAt<'_> {
+        super::get_scope(self.doc, self.inner.as_ref(), at)
     }
 
     pub(crate) fn batch_init_root_map(

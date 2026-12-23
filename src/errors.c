@@ -45,3 +45,32 @@ void check_result_impl(AMresult *result, AMvalType expected_type,
         }
     }
 }
+
+/**
+ * Raise a classed "not attested" error (does not return).
+ *
+ * Signals a condition of class "am_error_not_attested" so R callers can
+ * distinguish it from generic automerge errors with tryCatch() or
+ * expect_error(class = ...).
+ */
+void am_stop_not_attested(void) {
+    SEXP cond = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SET_STRING_ELT(names, 0, Rf_mkChar("message"));
+    SET_STRING_ELT(names, 1, Rf_mkChar("call"));
+    Rf_setAttrib(cond, R_NamesSymbol, names);
+    SET_VECTOR_ELT(cond, 0, Rf_mkString(AM_NOT_ATTESTED_MSG));
+    SET_VECTOR_ELT(cond, 1, R_NilValue);
+
+    SEXP klass = PROTECT(Rf_allocVector(STRSXP, 4));
+    SET_STRING_ELT(klass, 0, Rf_mkChar("am_error_not_attested"));
+    SET_STRING_ELT(klass, 1, Rf_mkChar("am_error"));
+    SET_STRING_ELT(klass, 2, Rf_mkChar("error"));
+    SET_STRING_ELT(klass, 3, Rf_mkChar("condition"));
+    Rf_setAttrib(cond, R_ClassSymbol, klass);
+
+    SEXP call = PROTECT(Rf_lang2(Rf_install("stop"), cond));
+    Rf_eval(call, R_BaseEnv);
+
+    UNPROTECT(4);
+}

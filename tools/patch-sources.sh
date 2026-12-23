@@ -23,6 +23,13 @@
 #   4. Remove CMakeLists.txt and the cmake/ helper directory
 #   5. Ensure all source files end with a newline (POSIX compliance)
 #
+# Changes applied to all three crates:
+#   6. Remove test-only sources: tests/fuzz module files and tests/
+#      directories whose declaration is cfg(test)-gated or absent (dead
+#      file). The bundled build never compiles cfg(test) code.
+#   7. Configure workspace lints and remove non-root Cargo profiles,
+#      which Cargo ignores.
+#
 # The substitutions in steps 2-3 mirror the defaults in upstream's
 # CMakeLists.txt: PROJECT_NAME=automerge-c, BINDINGS_NAME=automerge_core,
 # LIBRARY_NAME=automerge, and INCLUDE_GUARD_PREFIX=AUTOMERGE_C. PROJECT_VERSION
@@ -102,6 +109,98 @@ if [ "$FIXED_COUNT" -gt 0 ]; then
 else
     echo "    All files already end with newline"
 fi
+
+# ----------------------------------------------------------------------------
+# Patch 6: Remove test-only sources
+# ----------------------------------------------------------------------------
+# A module is test-only when its declaration in the parent module is
+# cfg(test)-gated (or absent entirely, e.g. commented out upstream). Only
+# an exact `#[cfg(test)]` among the attributes directly above the
+# declaration counts as gated; anything else is treated as live code.
+echo "  Removing test-only sources..."
+
+# has_live_mod_decl <parent-file> <mod-name>
+has_live_mod_decl() {
+    [ -f "$1" ] || return 1
+    awk -v name="$2" '
+        BEGIN { pat = "^[ \t]*(pub[ \t]*([(]crate[)])?[ \t]*)?mod " name "[;{]" }
+        /^[ \t]*#\[/ { attrs = attrs $0 "\n"; next }
+        {
+            if ($0 ~ pat && attrs !~ /#\[cfg[(]test[)\]]/) found = 1
+            attrs = ""
+        }
+        END { exit(found ? 0 : 1) }
+    ' "$1"
+}
+
+# parent_module_file <dir-containing-module-file-or-dir>
+parent_module_file() {
+    if [ "$(basename "$1")" = "src" ]; then
+        echo "$1/lib.rs"
+    elif [ -f "$1.rs" ]; then
+        echo "$1.rs"
+    else
+        echo "$1/mod.rs"
+    fi
+}
+
+REMOVED_COUNT=0
+for crate in automerge automerge-c hexane; do
+    SRC="$RUST_DIR/$crate/src"
+    [ -d "$SRC" ] || continue
+
+    for file in $(find "$SRC" -type f \( -name 'tests.rs' -o -name 'test.rs' -o -name '*_tests.rs' -o -name '*_fuzz.rs' -o -name 'fuzz.rs' \)); do
+        dir=$(dirname "$file")
+        name=$(basename "$file" .rs)
+        if ! has_live_mod_decl "$(parent_module_file "$dir")" "$name"; then
+            rm -f "$file"
+            REMOVED_COUNT=$((REMOVED_COUNT + 1))
+        fi
+    done
+
+    # tests/ directories hold submodules of inline or now-removed mods
+    for dir in $(find "$SRC" -type d -name 'tests'); do
+        if ! has_live_mod_decl "$(parent_module_file "$(dirname "$dir")")" tests; then
+            rm -rf "$dir"
+            REMOVED_COUNT=$((REMOVED_COUNT + 1))
+        fi
+    done
+
+    # Directories left empty by the removals
+    find "$SRC" -type d -empty -delete
+done
+echo "    Removed $REMOVED_COUNT test-only file(s)/dir(s)"
+
+# ----------------------------------------------------------------------------
+# Patch 7: Configure lints for bundled Rust crates
+# ----------------------------------------------------------------------------
+echo "  Configuring workspace lints..."
+
+WORKSPACE_CARGO="$RUST_DIR/Cargo.toml"
+if ! grep -q '^\[workspace\.lints\.rust\]' "$WORKSPACE_CARGO" 2>/dev/null; then
+    cat >> "$WORKSPACE_CARGO" << 'EOF'
+
+[workspace.lints.rust]
+warnings = "allow"
+EOF
+fi
+
+for crate in automerge automerge-c hexane; do
+    cargo_file="$RUST_DIR/$crate/Cargo.toml"
+    [ -f "$cargo_file" ] || continue
+
+    # Cargo ignores profiles declared outside the workspace root.
+    awk '
+        /^\[profile\./ { profile = 1; next }
+        /^\[/ { profile = 0 }
+        !profile { print }
+    ' "$cargo_file" > "$cargo_file.tmp"
+    mv "$cargo_file.tmp" "$cargo_file"
+
+    if ! grep -q '^\[lints\]' "$cargo_file"; then
+        printf '\n[lints]\nworkspace = true\n' >> "$cargo_file"
+    fi
+done
 
 echo "Done!"
 echo ""

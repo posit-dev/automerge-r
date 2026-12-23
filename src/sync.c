@@ -144,31 +144,7 @@ SEXP C_am_get_heads(SEXP doc_ptr) {
         CHECK_RESULT(result, AM_VAL_TYPE_CHANGE_HASH);
     }
 
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    if (count == 0) {
-        AMresultFree(result);
-        return Rf_allocVector(VECSXP, 0);
-    }
-
-    SEXP heads_list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        AMbyteSpan hash;
-        AMitemToChangeHash(item, &hash);
-
-        SEXP r_hash = Rf_allocVector(RAWSXP, hash.count);
-        memcpy(RAW(r_hash), hash.src, hash.count);
-        SET_VECTOR_ELT(heads_list, i, r_hash);
-    }
-
-    AMresultFree(result);
-    UNPROTECT(1);
-    return heads_list;
+    return change_hash_result_to_r_list(result);
 }
 
 /**
@@ -303,31 +279,7 @@ SEXP C_am_get_missing_deps(SEXP doc_ptr, SEXP heads) {
         CHECK_RESULT(result, AM_VAL_TYPE_CHANGE_HASH);
     }
 
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    if (count == 0) {
-        AMresultFree(result);
-        return Rf_allocVector(VECSXP, 0);
-    }
-
-    SEXP deps_list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        AMbyteSpan hash;
-        AMitemToChangeHash(item, &hash);
-
-        SEXP r_hash = Rf_allocVector(RAWSXP, hash.count);
-        memcpy(RAW(r_hash), hash.src, hash.count);
-        SET_VECTOR_ELT(deps_list, i, r_hash);
-    }
-
-    AMresultFree(result);
-    UNPROTECT(1);
-    return deps_list;
+    return change_hash_result_to_r_list(result);
 }
 
 /**
