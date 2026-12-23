@@ -22,7 +22,7 @@ SEXP wrap_am_change_owned(AMresult *result) {
     data->result = result;
     data->change = ch;
 
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(data, R_NilValue, R_NilValue));
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(data, am_change_tag, R_NilValue));
     R_RegisterCFinalizer(ext_ptr, am_change_finalizer);
     Rf_classgets(ext_ptr, Rf_mkString("am_change"));
 
@@ -40,7 +40,7 @@ SEXP wrap_am_change_owned(AMresult *result) {
  * @return SEXP external pointer with class "am_change"
  */
 SEXP wrap_am_change_borrowed(AMchange *ch, SEXP parent_result_ptr) {
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(ch, R_NilValue, parent_result_ptr));
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(ch, am_change_tag, parent_result_ptr));
     R_RegisterCFinalizer(ext_ptr, am_change_finalizer);
     Rf_classgets(ext_ptr, Rf_mkString("am_change"));
 
@@ -56,7 +56,8 @@ SEXP wrap_am_change_borrowed(AMchange *ch, SEXP parent_result_ptr) {
  * borrowed (direct AMchange*, prot != R_NilValue) layouts.
  */
 AMchange *get_change(SEXP change_ptr) {
-    if (TYPEOF(change_ptr) != EXTPTRSXP) {
+    if (TYPEOF(change_ptr) != EXTPTRSXP ||
+        R_ExternalPtrTag(change_ptr) != am_change_tag) {
         Rf_error("change must be an am_change object (use am_change_from_bytes() first)");
     }
     if (R_ExternalPtrProtected(change_ptr) == R_NilValue) {
@@ -258,7 +259,7 @@ SEXP C_am_load_changes(SEXP data) {
         return Rf_allocVector(VECSXP, 0);
     }
 
-    SEXP parent_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, R_NilValue));
+    SEXP parent_ptr = PROTECT(R_MakeExternalPtr(result, am_result_tag, R_NilValue));
     R_RegisterCFinalizer(parent_ptr, am_result_finalizer);
 
     SEXP changes_list = PROTECT(Rf_allocVector(VECSXP, count));

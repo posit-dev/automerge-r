@@ -27,7 +27,7 @@ SEXP C_am_sync_state(void) {
     state_wrapper->state = state;    // Borrowed from result
 
     // No parent to protect - sync state is document-independent
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(state_wrapper, R_NilValue, R_NilValue));
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(state_wrapper, am_syncstate_tag, R_NilValue));
     R_RegisterCFinalizer(ext_ptr, am_syncstate_finalizer);
 
     Rf_classgets(ext_ptr, Rf_mkString("am_syncstate"));
@@ -188,7 +188,7 @@ SEXP C_am_get_changes(SEXP doc_ptr, SEXP heads) {
     }
 
     // Wrap the AMresult as a parent ext_ptr to keep it alive
-    SEXP parent_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, R_NilValue));
+    SEXP parent_ptr = PROTECT(R_MakeExternalPtr(result, am_result_tag, R_NilValue));
     R_RegisterCFinalizer(parent_ptr, am_result_finalizer);
 
     SEXP changes_list = PROTECT(Rf_allocVector(VECSXP, count));
@@ -332,7 +332,7 @@ SEXP C_am_sync_state_decode(SEXP data) {
     state_wrapper->result = result;
     state_wrapper->state = state;
 
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(state_wrapper, R_NilValue, R_NilValue));
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(state_wrapper, am_syncstate_tag, R_NilValue));
     R_RegisterCFinalizer(ext_ptr, am_syncstate_finalizer);
 
     Rf_classgets(ext_ptr, Rf_mkString("am_syncstate"));

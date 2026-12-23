@@ -6,7 +6,9 @@
  * Get AMviewPoint* from an am_view_point external pointer with validation.
  */
 static AMviewPoint const *get_view_point(SEXP view_ptr, const char *arg_name) {
-    if (TYPEOF(view_ptr) != EXTPTRSXP || !Rf_inherits(view_ptr, "am_view_point")) {
+    if (TYPEOF(view_ptr) != EXTPTRSXP ||
+        R_ExternalPtrTag(view_ptr) != am_view_point_tag ||
+        !Rf_inherits(view_ptr, "am_view_point")) {
         Rf_error("%s must be an am_view_point object", arg_name);
     }
 
@@ -28,7 +30,7 @@ static AMviewPoint const *get_view_point(SEXP view_ptr, const char *arg_name) {
  * The parent document is kept alive via EXTPTR_PROT.
  */
 static SEXP wrap_view_point(AMresult *result, SEXP doc_ptr) {
-    SEXP view_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, doc_ptr));
+    SEXP view_ptr = PROTECT(R_MakeExternalPtr(result, am_view_point_tag, doc_ptr));
     R_RegisterCFinalizer(view_ptr, am_result_finalizer);
     Rf_classgets(view_ptr, Rf_mkString("am_view_point"));
 
