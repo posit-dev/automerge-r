@@ -676,10 +676,14 @@ am_load_incremental <- function(doc, data) {
 #'
 #' # Deterministic output with a seed
 #' seed <- as.raw(1:32)
-#' identical(am_save(am_anonymize(doc, seed)), am_save(am_anonymize(doc, seed)))  # TRUE
+#' anon1 <- am_anonymize(doc, seed)
+#' anon2 <- am_anonymize(doc, seed)
+#' identical(am_save(anon1), am_save(anon2))  # TRUE
 #'
 #' am_close(doc)
 #' am_close(anon)
+#' am_close(anon1)
+#' am_close(anon2)
 #'
 am_anonymize <- function(doc, seed = NULL) {
   .Call(C_am_anonymize, doc, seed)

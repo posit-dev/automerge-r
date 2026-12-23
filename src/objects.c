@@ -338,10 +338,7 @@ static SEXP am_result_to_r_list(AMresult *result, SEXP parent_doc_sexp,
 
     SEXP result_sexp = PROTECT(wrap_am_result(result, parent_doc_sexp));
     SEXP list = PROTECT(Rf_allocVector(VECSXP, count));
-    SEXP names = R_NilValue;
-    if (with_names) {
-        names = PROTECT(Rf_allocVector(STRSXP, count));
-    }
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, with_names ? count : 0));
 
     for (size_t i = 0; i < count; i++) {
         AMitem *item = AMitemsNext(&items, 1);
@@ -365,10 +362,8 @@ static SEXP am_result_to_r_list(AMresult *result, SEXP parent_doc_sexp,
 
     if (with_names) {
         Rf_setAttrib(list, R_NamesSymbol, names);
-        UNPROTECT(3);
-    } else {
-        UNPROTECT(2);
     }
+    UNPROTECT(3);
     return list;
 }
 

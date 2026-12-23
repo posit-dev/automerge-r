@@ -7,14 +7,6 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  eval = FALSE # Set to FALSE since examples require Node.js and filesystem operations
-)
-```
-
 ## Running the Examples
 
 This vignette includes executable JavaScript and R code examples. To run them:
@@ -143,7 +135,7 @@ console.log('Actor ID:', Automerge.getActorId(doc))
 
 ### R Side
 
-```{r}
+```r
 library(automerge)
 
 # Load the document created in JavaScript
@@ -176,7 +168,7 @@ cat(
 
 ### R Side - Make Changes
 
-```{r}
+```r
 # Continue from previous example
 # Add analysis results from R
 am_put(
@@ -242,7 +234,7 @@ This example shows how to use the sync protocol for real-time synchronization be
 
 ### R Side - Set Up Sync
 
-```{r}
+```r
 # Initial R document
 r_doc <- am_create() |>
   am_put(AM_ROOT, "source", "R") |>
@@ -307,7 +299,7 @@ if (syncMsgToR) {
 
 ### R Side - Complete Sync
 
-```{r}
+```r
 # Load sync message from JavaScript
 sync_msg_from_js <- readBin("js_to_r_sync.bin", "raw", 1e7)
 
@@ -331,7 +323,7 @@ This demonstrates Automerge's CRDT capabilities with concurrent edits in both pl
 
 ### Scenario Setup
 
-```{r}
+```r
 # Create a shared document
 shared <- am_create() |>
   am_put(AM_ROOT, "document", "Shared Document") |>
@@ -375,7 +367,7 @@ node inst/js/concurrent-edit.js concurrent_doc.automerge js_concurrent.automerge
 
 ### R - Concurrent Edit 2
 
-```{r}
+```r
 # Load the same original document
 r_doc <- am_load(shared_bytes)
 
@@ -401,7 +393,7 @@ writeBin(am_save(r_doc), "r_concurrent.automerge")
 
 ### Merge Concurrent Changes (R Side)
 
-```{r}
+```r
 # Load JavaScript version
 js_doc_bytes <- readBin("js_concurrent.automerge", "raw", 1e7)
 js_doc <- am_load(js_doc_bytes)
@@ -478,7 +470,7 @@ fs.writeFileSync('text_doc.automerge', Automerge.save(textDoc))
 
 ### R - Load and Edit Text
 
-```{r}
+```r
 # Load text document
 text_doc <- am_load(readBin("text_doc.automerge", "raw", 1e7))
 
@@ -562,7 +554,7 @@ bytes and must be loaded with `am_load_attested()`, not `am_load()`.
 
 Both JavaScript and R use UTF-8 for strings. If you encounter encoding issues:
 
-```{r}
+```r
 # Ensure UTF-8 encoding when reading from files
 doc <- am_load(readBin("doc.automerge", "raw", 1e7))
 
@@ -587,7 +579,7 @@ scp -B doc.automerge server:/path/
 
 Each platform generates random actor IDs. To use custom IDs:
 
-```{r}
+```r
 # R - specify actor ID as raw bytes or hex string
 doc <- am_create(actor_id = "r-session-123")
 ```
@@ -601,7 +593,7 @@ let doc = Automerge.init({ actorId: "js-session-456" })
 
 Remember the indexing conventions:
 
-```{r}
+```r
 # Lists: R uses 1-based indexing
 list_obj <- doc[["items"]]
 first_item <- am_get(doc, list_obj, 1) # First element
