@@ -13,6 +13,13 @@
 * Adds publication state functions `am_has_unpublished_changes()` and
   `am_published_heads()`.
 
+* Adds view points and diffs: `am_view_point()`, `am_view_at()`,
+  `am_view_heads()` and `am_diff()` describe the changes between two views
+  of a document as structured patch data.
+
+* Adds `am_diff_incremental()` for cheap repeated observation of a document,
+  tracked with `am_update_diff_cursor()` and `am_reset_diff_cursor()`.
+
 # automerge 0.5.0
 
 * Building the bundled automerge library from source no longer requires CMake.

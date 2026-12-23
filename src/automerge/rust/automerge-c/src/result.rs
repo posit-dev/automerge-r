@@ -198,6 +198,12 @@ impl From<Result<am::AutoCommit, am::AnonymizeError>> for AMresult {
     }
 }
 
+impl From<am::ViewPoint> for AMresult {
+    fn from(view_point: am::ViewPoint) -> Self {
+        Self::item(view_point.into())
+    }
+}
+
 impl From<Option<am::Author<'_>>> for AMresult {
     fn from(maybe: Option<am::Author<'_>>) -> Self {
         match maybe {

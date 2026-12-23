@@ -92,9 +92,19 @@ SEXP C_am_author_mask(SEXP doc_ptr, SEXP author, SEXP heads);
 SEXP C_am_author_reveal(SEXP doc_ptr, SEXP author);
 SEXP C_am_author_is_masked(SEXP doc_ptr, SEXP author);
 
+// View and diff operations (views.c)
+SEXP C_am_view_point(SEXP doc_ptr);
+SEXP C_am_view_at(SEXP doc_ptr, SEXP heads);
+SEXP C_am_view_heads(SEXP view_ptr);
+SEXP C_am_diff(SEXP doc_ptr, SEXP before_ptr, SEXP after_ptr);
+SEXP C_am_diff_incremental(SEXP doc_ptr);
+SEXP C_am_update_diff_cursor(SEXP doc_ptr);
+SEXP C_am_reset_diff_cursor(SEXP doc_ptr);
+
 // Shared helpers
 AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results);
 AMitems* resolve_heads(SEXP heads, AMitems *heads_items_out, AMresult **heads_result_out);
+SEXP am_item_to_r(AMitem *item, SEXP parent_doc_sexp, SEXP parent_result_sexp);
 
 // Object operations (objects.c)
 SEXP C_am_put(SEXP doc_ptr, SEXP obj_ptr, SEXP key_or_pos, SEXP value);

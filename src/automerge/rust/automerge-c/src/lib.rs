@@ -10,3 +10,4 @@ mod items;
 mod obj;
 mod result;
 mod sync;
+mod views;

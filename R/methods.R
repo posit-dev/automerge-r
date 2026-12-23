@@ -588,6 +588,30 @@ print.am_cursor <- function(x, ...) {
   invisible(x)
 }
 
+#' Print Automerge view point
+#'
+#' @param x An Automerge view point
+#' @param ... Additional arguments (unused)
+#' @return The view point (invisibly)
+#' @keywords internal
+#' @export
+#'
+print.am_view_point <- function(x, ...) {
+  heads <- am_view_heads(x)
+  hashes <- vapply(
+    heads,
+    function(hash) paste0(format(hash[1:4]), collapse = ""),
+    character(1)
+  )
+  cat("<Automerge View Point>\n")
+  cat(
+    "Heads:",
+    if (length(hashes)) paste(hashes, collapse = ", ") else "(empty document)",
+    "\n"
+  )
+  invisible(x)
+}
+
 #' Print Automerge sync state
 #'
 #' @param x An Automerge sync state

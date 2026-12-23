@@ -92,6 +92,14 @@ static const R_CallMethodDef CallEntries[] = {
     {"C_am_author_mask", (DL_FUNC) &C_am_author_mask, 3},
     {"C_am_author_reveal", (DL_FUNC) &C_am_author_reveal, 2},
     {"C_am_author_is_masked", (DL_FUNC) &C_am_author_is_masked, 2},
+    // View and diff operations
+    {"C_am_view_point", (DL_FUNC) &C_am_view_point, 1},
+    {"C_am_view_at", (DL_FUNC) &C_am_view_at, 2},
+    {"C_am_view_heads", (DL_FUNC) &C_am_view_heads, 1},
+    {"C_am_diff", (DL_FUNC) &C_am_diff, 3},
+    {"C_am_diff_incremental", (DL_FUNC) &C_am_diff_incremental, 1},
+    {"C_am_update_diff_cursor", (DL_FUNC) &C_am_update_diff_cursor, 1},
+    {"C_am_reset_diff_cursor", (DL_FUNC) &C_am_reset_diff_cursor, 1},
     // Helper functions
     {"C_get_doc_from_objid", (DL_FUNC) &C_get_doc_from_objid, 1},
     {NULL, NULL, 0}
