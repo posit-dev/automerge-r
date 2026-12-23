@@ -101,13 +101,6 @@ SEXP C_am_diff_incremental(SEXP doc_ptr);
 SEXP C_am_update_diff_cursor(SEXP doc_ptr);
 SEXP C_am_reset_diff_cursor(SEXP doc_ptr);
 
-// Fragment operations (fragments.c)
-SEXP C_am_fragments(SEXP doc_ptr, SEXP min_level, SEXP max_level);
-SEXP C_am_fragments_since(SEXP doc_ptr, SEXP heads, SEXP min_level, SEXP max_level);
-SEXP C_am_get_fragment(SEXP doc_ptr, SEXP head);
-SEXP C_am_bundle_fragments(SEXP doc_ptr, SEXP fragments);
-SEXP C_am_apply_fragments(SEXP doc_ptr, SEXP fragments);
-
 // Attestation and signature operations (attestation.c)
 SEXP C_am_doc_create_attested(SEXP author);
 SEXP C_am_load_attested(SEXP data, SEXP author);

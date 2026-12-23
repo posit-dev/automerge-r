@@ -63,7 +63,7 @@ All R functions are thin `.Call()` wrappers (e.g., `am_put <- function(doc, obj,
 - `cursors.c`: Cursor and mark operations
 - `memory.c`: External pointer wrappers and finalizers
 - `errors.c`: Error handling with file/line context
-- `init.c`: R package registration (83 C functions)
+- `init.c`: R package registration (78 C functions)
 
 ## Formatter
 

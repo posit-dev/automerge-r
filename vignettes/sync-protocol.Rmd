@@ -525,46 +525,6 @@ am_close(doc_copy)
 Signatures are standard Ed25519, so any external signer can produce them;
 only the 64-byte signature enters the document.
 
-## Partial Replication with Fragments (Experimental)
-
-Fragments address a different transfer problem than the sync protocol:
-sending exactly the history a peer is missing as verifiable chunks, without
-sync state or round trips. A fragment is a section of the change graph
-identified by its head hash. `am_fragments_since()` selects the fragments
-covering everything a peer does not yet have, `am_bundle_fragments()`
-encodes them as bytes, and `am_apply_fragments()` applies them at the other
-end:
-
-```{r}
-doc_fr <- am_create()
-doc_fr[["a"]] <- 1
-am_commit(doc_fr)
-
-# A peer that already has the document up to these heads
-peer <- am_fork(doc_fr)
-heads <- am_get_heads(doc_fr)
-
-doc_fr[["b"]] <- 2
-am_commit(doc_fr)
-
-# Transfer only what the peer is missing
-frags <- am_fragments_since(doc_fr, heads)
-bytes <- am_bundle_fragments(doc_fr, frags)
-am_apply_fragments(peer, bytes)
-
-peer[["b"]] # 2
-am_equal(doc_fr, peer) # TRUE
-
-am_close(doc_fr)
-am_close(peer)
-```
-
-Applying fragments is idempotent, so re-sending is safe. Transfer is confined
-to documents of the same attestation kind: bundles from an attested document
-carry signature proofs that unattested documents reject (and attested
-documents require). This API is experimental and may change or be removed,
-mirroring the upstream automerge API.
-
 ## Sync Performance
 
 ### The Sync Frequency Tradeoff

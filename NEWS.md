@@ -29,10 +29,6 @@
   handling, while also accepting signatures from any external Ed25519
   signer.
 
-* Adds experimental fragment functions `am_fragments()`,
-  `am_fragments_since()`, `am_get_fragment()`, `am_bundle_fragments()` and
-  `am_apply_fragments()` for partial replication of document history.
-
 # automerge 0.5.0
 
 * Building the bundled automerge library from source no longer requires CMake.

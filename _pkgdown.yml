@@ -162,16 +162,6 @@ reference:
       - am_update_diff_cursor
       - am_reset_diff_cursor
 
-  - title: "Fragments (Experimental)"
-    desc: >
-      Partial replication of document history
-    contents:
-      - am_fragments
-      - am_fragments_since
-      - am_get_fragment
-      - am_bundle_fragments
-      - am_apply_fragments
-
   - title: "Type Constructors"
     desc: >
       Explicit type constructors for objects

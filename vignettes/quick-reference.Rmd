@@ -383,19 +383,6 @@ am_attestation_verify(author, hash, sig) # TRUE/FALSE
 # am_load_attested() or am_merge() between attested documents
 ```
 
-## Fragments (Experimental)
-
-```{r}
-# Partial replication: transfer only the history a peer is missing
-frags <- am_fragments(doc) # Fragments covering full history
-frags <- am_fragments_since(doc, heads) # Only changes since heads
-frag <- am_get_fragment(doc, head) # Fragment by head hash
-
-# Transfer (only between documents of the same attestation kind)
-bytes <- am_bundle_fragments(doc, frags) # Encode as list of raw vectors
-am_apply_fragments(peer, bytes) # Apply to peer (idempotent)
-```
-
 ## Conversion
 
 ```{r}
