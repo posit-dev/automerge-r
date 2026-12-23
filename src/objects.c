@@ -331,6 +331,47 @@ SEXP am_item_to_r(AMitem *item, SEXP parent_doc_sexp, SEXP parent_result_sexp) {
     return result;
 }
 
+static SEXP am_result_to_r_list(AMresult *result, SEXP parent_doc_sexp,
+                                bool with_names) {
+    AMitems items = AMresultItems(result);
+    size_t count = AMitemsSize(&items);
+
+    SEXP result_sexp = PROTECT(wrap_am_result(result, parent_doc_sexp));
+    SEXP list = PROTECT(Rf_allocVector(VECSXP, count));
+    SEXP names = R_NilValue;
+    if (with_names) {
+        names = PROTECT(Rf_allocVector(STRSXP, count));
+    }
+
+    for (size_t i = 0; i < count; i++) {
+        AMitem *item = AMitemsNext(&items, 1);
+        if (!item) break;
+
+        if (with_names) {
+            AMbyteSpan key_span;
+            if (AMitemKey(item, &key_span)) {
+                SET_STRING_ELT(names, i, Rf_mkCharLen(
+                    (const char *) key_span.src, key_span.count));
+            }
+        }
+
+        AMvalType val_type = AMitemValType(item);
+        if (val_type != AM_VAL_TYPE_DEFAULT && val_type != AM_VAL_TYPE_VOID) {
+            SEXP r_value = PROTECT(am_item_to_r(item, parent_doc_sexp, result_sexp));
+            SET_VECTOR_ELT(list, i, r_value);
+            UNPROTECT(1);
+        }
+    }
+
+    if (with_names) {
+        Rf_setAttrib(list, R_NamesSymbol, names);
+        UNPROTECT(3);
+    } else {
+        UNPROTECT(2);
+    }
+    return list;
+}
+
 // Object Operations -----------------------------------------------------------
 
 /**
@@ -478,15 +519,11 @@ SEXP C_am_keys(SEXP doc_ptr, SEXP obj_ptr) {
     CHECK_RESULT(result, AM_VAL_TYPE_VOID);
 
     AMitems items = AMresultItems(result);
-    size_t count = 0;
+    size_t count = AMitemsSize(&items);
     AMitem *item;
-    while ((item = AMitemsNext(&items, 1)) != NULL) {
-        count++;
-    }
 
     SEXP keys = PROTECT(Rf_allocVector(STRSXP, count));
 
-    items = AMresultItems(result);
     size_t i = 0;
     while ((item = AMitemsNext(&items, 1)) != NULL) {
         AMbyteSpan key_span;
@@ -645,68 +682,10 @@ SEXP C_am_values(SEXP doc_ptr, SEXP obj_ptr) {
     AMdoc *doc = get_doc(doc_ptr);
     const AMobjId *obj_id = get_objid(obj_ptr);
 
-    AMobjType obj_type = obj_id ? AMobjObjType(doc, obj_id) : AM_OBJ_TYPE_MAP;
-    bool is_list = (obj_type == AM_OBJ_TYPE_LIST);
+    AMresult *result = AMobjItems(doc, obj_id, NULL);
+    CHECK_RESULT(result, AM_VAL_TYPE_VOID);
 
-    size_t count = AMobjSize(doc, obj_id, NULL);
-
-    SEXP values = PROTECT(Rf_allocVector(VECSXP, count));
-
-    if (is_list) {
-        for (size_t i = 0; i < count; i++) {
-            AMresult *result = AMlistGet(doc, obj_id, i, NULL);
-            if (AMresultStatus(result) == AM_STATUS_OK) {
-                AMitem *item = AMresultItem(result);
-                if (item) {
-                    SEXP result_sexp = PROTECT(wrap_am_result(result, doc_ptr));
-                    SEXP r_value = PROTECT(am_item_to_r(item, doc_ptr, result_sexp));
-                    SET_VECTOR_ELT(values, i, r_value);
-                    UNPROTECT(2);
-                } else {
-                    AMresultFree(result);
-                }
-            } else {
-                AMresultFree(result);
-            }
-        }
-    } else {
-        AMresult *keys_result = AMkeys(doc, obj_id, NULL);
-        if (AMresultStatus(keys_result) != AM_STATUS_OK) {
-            AMresultFree(keys_result);
-            UNPROTECT(1);
-            Rf_error("Failed to get keys");
-        }
-
-        AMitems key_items = AMresultItems(keys_result);
-        AMitem *key_item;
-        size_t i = 0;
-
-        while ((key_item = AMitemsNext(&key_items, 1)) != NULL && i < count) {
-            AMbyteSpan key_span;
-            if (AMitemToStr(key_item, &key_span)) {
-                AMresult *result = AMmapGet(doc, obj_id, key_span, NULL);
-                if (AMresultStatus(result) == AM_STATUS_OK) {
-                    AMitem *item = AMresultItem(result);
-                    if (item) {
-                        SEXP result_sexp = PROTECT(wrap_am_result(result, doc_ptr));
-                        SEXP r_value = PROTECT(am_item_to_r(item, doc_ptr, result_sexp));
-                        SET_VECTOR_ELT(values, i, r_value);
-                        UNPROTECT(2);
-                    } else {
-                        AMresultFree(result);
-                    }
-                } else {
-                    AMresultFree(result);
-                }
-                i++;
-            }
-        }
-
-        AMresultFree(keys_result);
-    }
-
-    UNPROTECT(1);
-    return values;
+    return am_result_to_r_list(result, doc_ptr, false);
 }
 
 // UTF-8 Helpers for text_splice_diff -----------------------------------------
@@ -939,28 +918,7 @@ SEXP C_am_map_get_all(SEXP doc_ptr, SEXP obj_ptr, SEXP key, SEXP heads) {
         CHECK_RESULT(result, AM_VAL_TYPE_VOID);
     }
 
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    SEXP result_sexp = PROTECT(wrap_am_result(result, doc_ptr));
-    SEXP list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        AMvalType val_type = AMitemValType(item);
-        if (val_type == AM_VAL_TYPE_DEFAULT || val_type == AM_VAL_TYPE_VOID) {
-            continue;
-        }
-
-        SEXP r_value = PROTECT(am_item_to_r(item, doc_ptr, result_sexp));
-        SET_VECTOR_ELT(list, i, r_value);
-        UNPROTECT(1);
-    }
-
-    UNPROTECT(2);
-    return list;
+    return am_result_to_r_list(result, doc_ptr, false);
 }
 
 /**
@@ -999,28 +957,7 @@ SEXP C_am_list_get_all(SEXP doc_ptr, SEXP obj_ptr, SEXP pos, SEXP heads) {
         CHECK_RESULT(result, AM_VAL_TYPE_VOID);
     }
 
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    SEXP result_sexp = PROTECT(wrap_am_result(result, doc_ptr));
-    SEXP list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        AMvalType val_type = AMitemValType(item);
-        if (val_type == AM_VAL_TYPE_DEFAULT || val_type == AM_VAL_TYPE_VOID) {
-            continue;
-        }
-
-        SEXP r_value = PROTECT(am_item_to_r(item, doc_ptr, result_sexp));
-        SET_VECTOR_ELT(list, i, r_value);
-        UNPROTECT(1);
-    }
-
-    UNPROTECT(2);
-    return list;
+    return am_result_to_r_list(result, doc_ptr, false);
 }
 
 /**
@@ -1079,35 +1016,7 @@ SEXP C_am_map_range(SEXP doc_ptr, SEXP obj_ptr, SEXP begin, SEXP end, SEXP heads
         CHECK_RESULT(result, AM_VAL_TYPE_VOID);
     }
 
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    SEXP result_sexp = PROTECT(wrap_am_result(result, doc_ptr));
-    SEXP list = PROTECT(Rf_allocVector(VECSXP, count));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        // Extract key
-        AMbyteSpan key_span;
-        if (AMitemKey(item, &key_span)) {
-            SET_STRING_ELT(names, i, Rf_mkCharLen((const char *) key_span.src, key_span.count));
-        }
-
-        // Extract value
-        AMvalType val_type = AMitemValType(item);
-        if (val_type != AM_VAL_TYPE_DEFAULT && val_type != AM_VAL_TYPE_VOID) {
-            SEXP r_value = PROTECT(am_item_to_r(item, doc_ptr, result_sexp));
-            SET_VECTOR_ELT(list, i, r_value);
-            UNPROTECT(1);
-        }
-    }
-
-    Rf_setAttrib(list, R_NamesSymbol, names);
-    UNPROTECT(3);
-    return list;
+    return am_result_to_r_list(result, doc_ptr, true);
 }
 
 /**
@@ -1156,26 +1065,7 @@ SEXP C_am_list_range(SEXP doc_ptr, SEXP obj_ptr, SEXP begin, SEXP end, SEXP head
         CHECK_RESULT(result, AM_VAL_TYPE_VOID);
     }
 
-    AMitems items = AMresultItems(result);
-    size_t count = AMitemsSize(&items);
-
-    SEXP result_sexp = PROTECT(wrap_am_result(result, doc_ptr));
-    SEXP list = PROTECT(Rf_allocVector(VECSXP, count));
-
-    for (size_t i = 0; i < count; i++) {
-        AMitem *item = AMitemsNext(&items, 1);
-        if (!item) break;
-
-        AMvalType val_type = AMitemValType(item);
-        if (val_type != AM_VAL_TYPE_DEFAULT && val_type != AM_VAL_TYPE_VOID) {
-            SEXP r_value = PROTECT(am_item_to_r(item, doc_ptr, result_sexp));
-            SET_VECTOR_ELT(list, i, r_value);
-            UNPROTECT(1);
-        }
-    }
-
-    UNPROTECT(2);
-    return list;
+    return am_result_to_r_list(result, doc_ptr, false);
 }
 
 /**

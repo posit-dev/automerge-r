@@ -155,8 +155,8 @@ str.am_doc <- function(object, max.level = 2, ...) {
 #' Recursive helper for str.am_doc
 #' @noRd
 str_am_doc_recurse <- function(doc, obj, prefix, max.level, depth) {
-  keys <- tryCatch(am_keys(doc, obj), error = function(e) character(0))
-  values <- tryCatch(am_values(doc, obj), error = function(e) list())
+  keys <- am_keys(doc, obj)
+  values <- am_values(doc, obj)
 
   if (length(keys) == 0L) {
     cat(prefix, "(empty)\n", sep = "")
@@ -177,16 +177,14 @@ str_am_doc_recurse <- function(doc, obj, prefix, max.level, depth) {
     } else if (is.logical(val) && length(val) == 1L) {
       cat(prefix, key, ": ", if (val) "true" else "false", "\n", sep = "")
     } else if (inherits(val, "am_list")) {
-      len <- tryCatch(am_length(doc, val), error = function(e) NA)
+      len <- am_length(doc, val)
       cat(prefix, key, ": [list, length ", len, "]\n", sep = "")
-      if (!is.na(len) && len > 0L) {
+      if (len > 0L) {
         if (depth >= max.level) {
           cat(prefix, "  ...\n", sep = "")
         } else {
-          list_values <- tryCatch(am_values(doc, val), error = function(e) {
-            list()
-          })
-          for (j in seq_len(min(len, 5L))) {
+          list_values <- am_list_range(doc, val, 1, min(len, 5L))
+          for (j in seq_along(list_values)) {
             item <- list_values[[j]]
             cat(prefix, "  [", j, "]: ", sep = "")
             if (is.character(item)) {
@@ -237,6 +235,30 @@ str_am_doc_recurse <- function(doc, obj, prefix, max.level, depth) {
   invisible()
 }
 
+am_object_to_r_list <- function(x, doc = NULL) {
+  if (inherits(x, "am_doc")) {
+    doc <- x
+    obj <- AM_ROOT
+  } else {
+    if (is.null(doc)) {
+      doc <- .Call(C_get_doc_from_objid, x)
+    }
+    obj <- x
+  }
+
+  result <- lapply(am_values(doc, obj), function(value) {
+    if (inherits(value, "am_object")) {
+      as.list(value, doc = doc)
+    } else {
+      value
+    }
+  })
+  if (!inherits(x, "am_list")) {
+    names(result) <- am_keys(doc, obj)
+  }
+  result
+}
+
 #' Convert document root to R list
 #'
 #' Recursively converts the root of an Automerge document to a standard R list.
@@ -257,17 +279,7 @@ str_am_doc_recurse <- function(doc, obj, prefix, max.level, depth) {
 #' am_close(doc)
 #'
 as.list.am_doc <- function(x, ...) {
-  root_keys <- am_keys(x, AM_ROOT)
-  root_values <- am_values(x, AM_ROOT)
-  result <- lapply(root_values, function(value) {
-    if (inherits(value, "am_object")) {
-      as.list(value)
-    } else {
-      value
-    }
-  })
-  names(result) <- root_keys
-  result
+  am_object_to_r_list(x)
 }
 
 # S3 Methods for am_object ----------------------------------------------------
@@ -491,20 +503,7 @@ print.am_text <- function(x, ...) {
 #' @export
 #'
 as.list.am_map <- function(x, doc = NULL, ...) {
-  if (is.null(doc)) {
-    doc <- .Call(C_get_doc_from_objid, x)
-  }
-  keys <- am_keys(doc, x)
-  values <- am_values(doc, x)
-  result <- lapply(values, function(value) {
-    if (inherits(value, "am_object")) {
-      as.list(value, doc = doc)
-    } else {
-      value
-    }
-  })
-  names(result) <- keys
-  result
+  am_object_to_r_list(x, doc)
 }
 
 #' Convert Automerge list to R list
@@ -519,18 +518,7 @@ as.list.am_map <- function(x, doc = NULL, ...) {
 #' @export
 #'
 as.list.am_list <- function(x, doc = NULL, ...) {
-  if (is.null(doc)) {
-    doc <- .Call(C_get_doc_from_objid, x)
-  }
-  values <- am_values(doc, x)
-  result <- lapply(values, function(value) {
-    if (inherits(value, "am_object")) {
-      as.list(value, doc = doc)
-    } else {
-      value
-    }
-  })
-  result
+  am_object_to_r_list(x, doc)
 }
 
 #' Convert Automerge text to character string

@@ -116,12 +116,25 @@ SEXP C_am_load(SEXP data) {
     return wrap_doc_result(result);
 }
 
+// Pairwise merging avoids AMresultCat repeatedly cloning the accumulated prefix.
+AMresult* concat_am_results(AMresult **results, size_t count) {
+    if (count == 0) return NULL;
+    if (count == 1) return results[0];
+
+    size_t left_count = count / 2;
+    AMresult *left = concat_am_results(results, left_count);
+    AMresult *right = concat_am_results(results + left_count, count - left_count);
+    AMresult *combined = AMresultCat(left, right);
+    AMresultFree(left);
+    AMresultFree(right);
+    return combined;
+}
+
 /**
  * Helper: Convert R list of change hashes to a single AMresult.
  *
  * Takes an R list of raw vectors (change hashes) and creates a single
- * AMresult containing all hashes, using AMresultCat to concatenate when
- * there are multiple heads.
+ * AMresult containing all hashes, merged pairwise when there are multiple heads.
  *
  * @param heads_list R list of raw vectors (change hashes)
  * @param n_results Output parameter: number of hashes found
@@ -139,12 +152,16 @@ AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results) {
         return NULL;
     }
 
-    AMresult *combined = NULL;
+    AMresult **results = malloc((size_t) n_heads * sizeof(*results));
+    if (!results) {
+        Rf_error("Failed to allocate memory for change hashes");
+    }
 
     for (R_xlen_t i = 0; i < n_heads; i++) {
         SEXP r_hash = VECTOR_ELT(heads_list, i);
         if (TYPEOF(r_hash) != RAWSXP) {
-            if (combined) AMresultFree(combined);
+            for (R_xlen_t j = 0; j < i; j++) AMresultFree(results[j]);
+            free(results);
             Rf_error("All heads must be raw vectors (change hashes)");
         }
 
@@ -155,23 +172,17 @@ AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results) {
 
         AMresult *item_result = AMitemFromChangeHash(hash_span);
         if (!item_result || AMresultStatus(item_result) != AM_STATUS_OK) {
-            if (combined) AMresultFree(combined);
+            for (R_xlen_t j = 0; j < i; j++) AMresultFree(results[j]);
             if (item_result) AMresultFree(item_result);
+            free(results);
             Rf_error("Invalid change hash at index %lld", (long long) i);
         }
-
-        if (combined == NULL) {
-            combined = item_result;
-        } else {
-            AMresult *new_combined = AMresultCat(combined, item_result);
-            AMresultFree(combined);
-            AMresultFree(item_result);
-            combined = new_combined;
-        }
+        results[i] = item_result;
     }
 
+    AMresult *combined = concat_am_results(results, (size_t) n_heads);
+    free(results);
     *n_results = (size_t) n_heads;
-
     return combined;
 }
 
