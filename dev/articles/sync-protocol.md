@@ -81,7 +81,7 @@ am_merge(target, source)
 
 # Target now has source's changes
 target[["version"]]
-#> [1] "2.0"
+#> [1] "1.0"
 
 # Source is unchanged
 names(source)
@@ -382,16 +382,16 @@ for (i in seq_along(history)) {
 # Extract multiple fields from the same change
 change <- history[[2]]
 am_change_hash(change)     # Unique hash
-#>  [1] a8 f3 7b 69 24 a3 bf 2f e4 e8 21 ae eb de f3 da 80 12 84 e9 e9 66
-#> [23] 99 30 ba ba 46 25 74 34 83 40
+#>  [1] f0 69 84 2a 0d 33 4e a5 70 8f bd 26 1b d5 a4 90 6f 81 dd 28 03 ea
+#> [23] ed fc f5 8c 08 d2 f1 63 26 b9
 am_change_actor_id(change) # Who made this change
-#>  [1] 97 43 e6 e8 66 48 f9 4d d4 66 93 81 16 19 bd ca
+#>  [1] 0f 1a 60 67 37 7b be a5 92 3f 62 f7 93 46 c5 2d
 am_change_time(change)     # When
 #> [1] "1970-01-01 UTC"
 am_change_deps(change)     # Parent changes
 #> [[1]]
-#>  [1] 7e 1f 1b 89 9e c0 3b 76 62 d3 64 70 85 16 5a 48 c1 f6 66 b8 3d b5
-#> [23] 28 fb 44 48 c4 f2 5f 24 30 01
+#>  [1] 78 06 81 ad 13 e4 e9 29 dc 17 fe d2 5f 27 65 78 5a fc 65 38 5a 6d
+#> [23] a1 0c c7 68 56 3c 21 d0 b2 3b
 am_change_size(change)     # Number of operations
 #> [1] 2
 
@@ -399,7 +399,7 @@ am_change_size(change)     # Number of operations
 changes_since_v1 <- am_get_changes(doc_main, heads_v1)
 str(changes_since_v1)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x55d171bd4740>
+#>  $ :Class 'am_change' <pointer: 0x55bfe1a94570>
 
 am_close(doc_main)
 ```
@@ -488,10 +488,10 @@ y_changes <- am_get_changes(peer_y, common_heads)
 
 str(x_changes)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x55d174762250>
+#>  $ :Class 'am_change' <pointer: 0x55bfe1a7efe0>
 str(y_changes)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x55d1733b66e0>
+#>  $ :Class 'am_change' <pointer: 0x55bfe20a4e20>
 
 # Sync to merge divergent histories
 rounds <- am_sync(peer_x, peer_y)
@@ -542,7 +542,7 @@ editor1[["counter"]]
 
 # Status: Deterministic conflict resolution (one value wins)
 editor1[["status"]]
-#> [1] "review"
+#> [1] "published"
 
 am_close(base)
 am_close(editor1)
@@ -583,8 +583,8 @@ sigs <- lapply(requests, function(r) am_attestation_sign(r$message, secret))
 am_signatures_insert(doc_att, lapply(requests, function(r) r$hash), sigs)
 #> [[1]]
 #> [[1]]$hash
-#>  [1] 7e 01 87 10 7f 02 8b 1f d8 8b 3c 43 77 e1 6f ee f7 1a 5c 76 e0 0a
-#> [23] 8e e1 30 a9 95 5e d4 ca cf 5c
+#>  [1] 86 47 b3 54 c5 2c 8f f0 bb f9 1a d6 77 51 15 3e 93 da fe 5a ba f0
+#> [23] 1e 72 2b 8d 98 da a3 89 1c b1
 #> 
 #> [[1]]$status
 #> [1] "stored"
@@ -596,8 +596,8 @@ am_has_unpublished_changes(doc_att) # FALSE: published
 #> [1] FALSE
 am_published_heads(doc_att)
 #> [[1]]
-#>  [1] 7e 01 87 10 7f 02 8b 1f d8 8b 3c 43 77 e1 6f ee f7 1a 5c 76 e0 0a
-#> [23] 8e e1 30 a9 95 5e d4 ca cf 5c
+#>  [1] 86 47 b3 54 c5 2c 8f f0 bb f9 1a d6 77 51 15 3e 93 da fe 5a ba f0
+#> [23] 1e 72 2b 8d 98 da a3 89 1c b1
 
 # Saved bytes carry signature proofs: load with am_load_attested()
 doc_copy <- am_load_attested(am_save(doc_att), author)

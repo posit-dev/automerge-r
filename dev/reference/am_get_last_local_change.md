@@ -36,7 +36,7 @@ am_commit(doc, "Add key")
 change <- am_get_last_local_change(doc)
 change
 #> <Automerge Change>
-#> Hash: 2b b2 fa d6 ...
+#> Hash: 4f f4 a2 a2 ...
 #> Message: Add key 
 am_change_message(change)  # "Add key"
 #> [1] "Add key"

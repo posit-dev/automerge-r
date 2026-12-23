@@ -31,8 +31,8 @@ am_commit(doc, "Add key")
 history <- am_get_changes(doc)
 bytes <- am_change_to_bytes(history[[1]])
 bytes
-#>  [1] 85 6f 4a 83 7e 26 fb 51 01 3c 00 10 68 80 1b b9 e3 3b 28 1c b0 fb
-#> [23] a7 3d f3 14 e4 14 01 01 00 07 41 64 64 20 6b 65 79 00 06 15 05 34
+#>  [1] 85 6f 4a 83 e3 5e 44 81 01 3c 00 10 9d ae ec 68 94 1a 75 c5 bf e4
+#> [23] 16 5a 2a 3f 32 64 01 01 00 07 41 64 64 20 6b 65 79 00 06 15 05 34
 #> [45] 01 42 02 56 02 57 05 70 02 7f 03 6b 65 79 01 7f 01 7f 56 76 61 6c
 #> [67] 75 65 7f 00
 

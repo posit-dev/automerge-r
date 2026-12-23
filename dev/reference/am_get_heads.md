@@ -32,8 +32,8 @@ am_commit(doc)
 heads <- am_get_heads(doc)
 heads
 #> [[1]]
-#>  [1] cf b3 37 d0 de c5 53 d6 07 92 dd fe 97 65 75 3a 07 25 0d ed fc 4a
-#> [23] fe 84 17 7d f0 ee 80 9e 46 13
+#>  [1] 12 7e 5a 5d 06 ec d2 91 40 1e 31 2a 05 d3 c2 17 f3 61 06 95 ac 88
+#> [23] 4b 3d 4f fc fa 20 c5 65 29 8f
 #> 
 
 am_close(doc)

@@ -27,7 +27,7 @@ A character string containing the hex-encoded actor ID
 doc <- am_create()
 actor_hex <- am_get_actor_hex(doc)
 actor_hex
-#> [1] "19b4d77a0361a5e69b79433866642e6f"
+#> [1] "819b107de269427166a6754ddf858658"
 
 am_close(doc)
 ```

@@ -35,8 +35,8 @@ am_commit(doc)
 
 am_published_heads(doc)
 #> [[1]]
-#>  [1] a7 9f e8 f0 9e 34 7d c3 48 ff 42 47 c2 57 0a f0 13 22 ea aa d2 91
-#> [23] f8 6c 75 5c 8e 8c f0 d2 90 e1
+#>  [1] 17 fd b9 15 c9 21 5f 88 24 84 a5 33 81 a4 0a 86 0c 5d 61 06 0b 69
+#> [23] 3a 38 e1 b5 c8 2c ad e1 0d 4f
 #> 
 
 am_close(doc)
