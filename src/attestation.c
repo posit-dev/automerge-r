@@ -149,32 +149,31 @@ static AMresult *convert_r_sigs_to_amresult(SEXP sigs_list, size_t *n_sigs) {
         return NULL;
     }
 
-    AMresult *combined = NULL;
+    AMresult **results = malloc((size_t) n * sizeof(*results));
+    if (!results) {
+        Rf_error("Failed to allocate memory for signatures");
+    }
 
     for (R_xlen_t i = 0; i < n; i++) {
         SEXP r_sig = VECTOR_ELT(sigs_list, i);
         if (TYPEOF(r_sig) != RAWSXP || XLENGTH(r_sig) != 64) {
-            if (combined) AMresultFree(combined);
+            for (R_xlen_t j = 0; j < i; j++) AMresultFree(results[j]);
+            free(results);
             Rf_error("Each signature must be a raw vector of 64 bytes");
         }
 
         AMresult *item_result = AMitemFromBytes(RAW(r_sig), 64);
         if (!item_result || AMresultStatus(item_result) != AM_STATUS_OK) {
-            if (combined) AMresultFree(combined);
+            for (R_xlen_t j = 0; j < i; j++) AMresultFree(results[j]);
             if (item_result) AMresultFree(item_result);
+            free(results);
             Rf_error("Invalid signature at index %lld", (long long) i);
         }
-
-        if (combined == NULL) {
-            combined = item_result;
-        } else {
-            AMresult *new_combined = AMresultCat(combined, item_result);
-            AMresultFree(combined);
-            AMresultFree(item_result);
-            combined = new_combined;
-        }
+        results[i] = item_result;
     }
 
+    AMresult *combined = concat_am_results(results, (size_t) n);
+    free(results);
     return combined;
 }
 

@@ -206,6 +206,13 @@ test_that("str() handles empty document", {
   expect_snapshot(str(doc))
 })
 
+test_that("str() propagates document errors", {
+  doc <- local_create()
+  am_close(doc)
+
+  expect_error(str(doc), "Invalid document pointer")
+})
+
 test_that("str() handles lists with many items", {
   doc <- local_create()
   doc$items <- as.list(1:10)

@@ -10,14 +10,32 @@ CFLAGS=`"${R_HOME}/bin/R" CMD config CFLAGS`
 LDFLAGS=`"${R_HOME}/bin/R" CMD config LDFLAGS`
 export CC CFLAGS LDFLAGS
 
-# Helper function: check for UTF-32 indexing in system library
-check_utf32_indexing() {
+PLATFORM_LIBS="-lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization"
+
+# System libraries must match both the indexing mode and C API used by the package
+check_automerge() {
+    probe_cflags=$1
+    probe_libs=$2
+    probe_dir=$(mktemp -d "./am-configure.XXXXXX") || return 1
     echo "#include <automerge-c/config.h>
+    #include <automerge-c/automerge.h>
     #ifndef AUTOMERGE_C_UTF32
     #error \"UTF-32 indexing is not enabled\"
     #endif
-    int main(void) { return 0; }" | \
-        ${CC} -I"$1" -xc - -c -o /dev/null 2>/dev/null
+    int main(void) {
+        AMbyteSpan author = {0, 0};
+        AMresultFree(AMcreate(0));
+        AMresultFree(AMobjItems(0, 0, 0));
+        AMresultFree(AMviewPointCapture(0));
+        AMresultFree(AMinsertSignatures(0, 0, 0));
+        AMresultFree(AMforkWithAuthor(0, author));
+        return 0;
+    }" | \
+        ${CC} ${CFLAGS} ${probe_cflags} ${LDFLAGS} -xc - -x none \
+        ${probe_libs} ${PLATFORM_LIBS} -o "${probe_dir}/probe" 2>/dev/null
+    probe_status=$?
+    rm -rf "$probe_dir"
+    return "$probe_status"
 }
 
 if [ "${AUTOMERGE_LIBS}" = "1" ]; then
@@ -27,18 +45,17 @@ else
 
     if [ -n "${RTOOLS_ROOT}" ]; then
         if [ -f "${RTOOLS_ROOT}/usr/include/automerge-c/automerge.h" ] && \
-           [ -f "${RTOOLS_ROOT}/usr/lib/libautomerge.a" ]; then
+           { [ -f "${RTOOLS_ROOT}/usr/lib/libautomerge.a" ] || \
+             [ -f "${RTOOLS_ROOT}/usr/lib/libautomerge.dll.a" ]; }; then
             echo "Found automerge in Rtools"
 
-            # Check if it's built with UTF-32 indexing via compilation test
-            if check_utf32_indexing "${RTOOLS_ROOT}/usr/include"; then
-                echo "Verified UTF-32 character indexing enabled"
-                PKG_CFLAGS="-I${RTOOLS_ROOT}/usr/include"
-                PKG_LIBS="-L${RTOOLS_ROOT}/usr/lib -lautomerge"
+            PKG_CFLAGS="-I${RTOOLS_ROOT}/usr/include"
+            PKG_LIBS="-L${RTOOLS_ROOT}/usr/lib -lautomerge"
+            if check_automerge "${PKG_CFLAGS}" "${PKG_LIBS}"; then
+                echo "Verified UTF-32 character indexing and required C API"
                 AUTOMERGE_FOUND=1
             else
-                echo "Detected system automerge uses UTF-8 byte indexing"
-                echo "This package requires UTF-32 character indexing for natural R semantics"
+                echo "System automerge failed the UTF-32/API compile-and-link check"
                 echo "Will build from bundled source instead"
             fi
         fi
@@ -105,11 +122,15 @@ if [ ${AUTOMERGE_FOUND} -eq 0 ]; then
     fi
 
     # Check Rust version meets minimum requirement
-    RUST_VERSION=$($RUSTC_CMD --version | sed -n 's/rustc \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p')
-    RUST_MAJOR=$(echo $RUST_VERSION | cut -d. -f1)
-    RUST_MINOR=$(echo $RUST_VERSION | cut -d. -f2)
-    MSRV_MAJOR=$(echo $RUST_MSRV | cut -d. -f1)
-    MSRV_MINOR=$(echo $RUST_MSRV | cut -d. -f2)
+    RUST_VERSION=$("$RUSTC_CMD" --version | sed -n 's/rustc \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p')
+    if [ -z "$RUST_VERSION" ]; then
+        echo "ERROR: could not parse Rust compiler version from '$RUSTC_CMD --version'"
+        exit 1
+    fi
+    RUST_MAJOR=$(echo "$RUST_VERSION" | cut -d. -f1)
+    RUST_MINOR=$(echo "$RUST_VERSION" | cut -d. -f2)
+    MSRV_MAJOR=$(echo "$RUST_MSRV" | cut -d. -f1)
+    MSRV_MINOR=$(echo "$RUST_MSRV" | cut -d. -f2)
 
     if [ "$RUST_MAJOR" -lt "$MSRV_MAJOR" ] || \
        { [ "$RUST_MAJOR" -eq "$MSRV_MAJOR" ] && [ "$RUST_MINOR" -lt "$MSRV_MINOR" ]; }; then
@@ -122,7 +143,7 @@ if [ ${AUTOMERGE_FOUND} -eq 0 ]; then
     fi
 
     # Fail before the lengthy build if the target stdlib is absent
-    TARGET_LIBDIR=$($RUSTC_CMD --print target-libdir --target "${CARGO_TARGET}" 2>/dev/null)
+    TARGET_LIBDIR=$("$RUSTC_CMD" --print target-libdir --target "${CARGO_TARGET}" 2>/dev/null)
     if [ ! -d "$TARGET_LIBDIR" ]; then
         echo "-------------------- RUST TARGET NOT INSTALLED --------------------"
         echo "The Rust standard library for ${CARGO_TARGET} is not installed."
@@ -133,8 +154,8 @@ if [ ${AUTOMERGE_FOUND} -eq 0 ]; then
     fi
 
     echo "Building automerge-c from bundled source..."
-    echo "using Rust package manager: '$($CARGO_CMD --version)'"
-    echo "using Rust compiler: '$($RUSTC_CMD --version)'"
+    echo "using Rust package manager: '$("$CARGO_CMD" --version)'"
+    echo "using Rust compiler: '$("$RUSTC_CMD" --version)'"
 
     rm -rf am-build am-install
 
@@ -203,7 +224,7 @@ EOF
     PKG_LIBS="../am-install/lib/libautomerge.a"
 fi
 
-PKG_LIBS="${PKG_LIBS} -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization"
+PKG_LIBS="${PKG_LIBS} ${PLATFORM_LIBS}"
 
 echo "Configuration:"
 echo "  PKG_CFLAGS: ${PKG_CFLAGS}"

@@ -1274,6 +1274,18 @@ test_that("am_values() includes nested objects", {
   expect_true(any(sapply(values, function(v) inherits(v, "am_object"))))
 })
 
+test_that("am_values() keeps bulk nested objects alive", {
+  doc <- local_create()
+  doc$nested <- list(value = "retained")
+
+  values <- am_values(doc, AM_ROOT)
+  nested <- values[[1]]
+  rm(values)
+  gc()
+
+  expect_equal(nested$value, "retained")
+})
+
 # List Edge Cases -------------------------------------------------------------
 
 test_that("am_get() with index 0 returns NULL", {

@@ -80,18 +80,3 @@ AM_MARK_EXPAND_AFTER <- "after"
 #' @export
 #'
 AM_MARK_EXPAND_BOTH <- "both"
-
-# C code uses these maps to convert R string constants to C enums
-# Avoids exposing numeric values to R users
-.am_obj_type_map <- c(
-  "list" = 1L, # AM_OBJ_TYPE_LIST
-  "map" = 2L, # AM_OBJ_TYPE_MAP
-  "text" = 3L # AM_OBJ_TYPE_TEXT
-)
-
-.am_mark_expand_map <- c(
-  "none" = 1L, # AM_MARK_EXPAND_NONE
-  "before" = 2L, # AM_MARK_EXPAND_BEFORE
-  "after" = 3L, # AM_MARK_EXPAND_AFTER
-  "both" = 4L # AM_MARK_EXPAND_BOTH
-)

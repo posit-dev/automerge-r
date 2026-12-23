@@ -112,6 +112,7 @@ SEXP C_am_attestation_sign(SEXP message, SEXP secret);
 SEXP C_am_attestation_verify(SEXP author, SEXP hash, SEXP signature);
 
 // Shared helpers
+AMresult* concat_am_results(AMresult **results, size_t count);
 AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results);
 AMitems* resolve_heads(SEXP heads, AMitems *heads_items_out, AMresult **heads_result_out);
 SEXP change_hash_result_to_r_list(AMresult *result);
