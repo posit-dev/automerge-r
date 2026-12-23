@@ -1,5 +1,13 @@
 #include "automerge.h"
 
+SEXP am_doc_tag;
+SEXP am_syncstate_tag;
+SEXP am_change_tag;
+SEXP am_result_tag;
+SEXP am_objid_tag;
+SEXP am_cursor_tag;
+SEXP am_view_point_tag;
+
 static const R_CallMethodDef CallEntries[] = {
     // Document lifecycle
     {"C_am_close", (DL_FUNC) &C_am_close, 1},
@@ -115,6 +123,22 @@ static const R_CallMethodDef CallEntries[] = {
 };
 
 void R_init_automerge(DllInfo *dll) {
+    am_doc_tag = Rf_install("automerge_doc_pointer");
+    am_syncstate_tag = Rf_install("automerge_syncstate_pointer");
+    am_change_tag = Rf_install("automerge_change_pointer");
+    am_result_tag = Rf_install("automerge_result_pointer");
+    am_objid_tag = Rf_install("automerge_objid_pointer");
+    am_cursor_tag = Rf_install("automerge_cursor_pointer");
+    am_view_point_tag = Rf_install("automerge_view_point_pointer");
+
+    R_PreserveObject(am_doc_tag);
+    R_PreserveObject(am_syncstate_tag);
+    R_PreserveObject(am_change_tag);
+    R_PreserveObject(am_result_tag);
+    R_PreserveObject(am_objid_tag);
+    R_PreserveObject(am_cursor_tag);
+    R_PreserveObject(am_view_point_tag);
+
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
     R_forceSymbols(dll, TRUE);

@@ -73,7 +73,7 @@ void am_syncstate_finalizer(SEXP ext_ptr) {
  * Returns the borrowed AMdoc* pointer, not the wrapper.
  */
 AMdoc *get_doc(SEXP doc_ptr) {
-    if (TYPEOF(doc_ptr) != EXTPTRSXP) {
+    if (TYPEOF(doc_ptr) != EXTPTRSXP || R_ExternalPtrTag(doc_ptr) != am_doc_tag) {
         Rf_error("Expected external pointer for document");
     }
     am_doc *doc_wrapper = (am_doc *) R_ExternalPtrAddr(doc_ptr);
@@ -88,7 +88,8 @@ AMdoc *get_doc(SEXP doc_ptr) {
  * Returns the borrowed AMsyncState* pointer, not the wrapper.
  */
 AMsyncState *get_syncstate(SEXP sync_state_ptr) {
-    if (TYPEOF(sync_state_ptr) != EXTPTRSXP) {
+    if (TYPEOF(sync_state_ptr) != EXTPTRSXP ||
+        R_ExternalPtrTag(sync_state_ptr) != am_syncstate_tag) {
         Rf_error("Expected external pointer for sync state");
     }
     am_syncstate *state_wrapper = (am_syncstate *) R_ExternalPtrAddr(sync_state_ptr);
@@ -106,7 +107,7 @@ const AMobjId *get_objid(SEXP obj_ptr) {
     if (obj_ptr == R_NilValue) {
         return NULL;  // AM_ROOT
     }
-    if (TYPEOF(obj_ptr) != EXTPTRSXP) {
+    if (TYPEOF(obj_ptr) != EXTPTRSXP || R_ExternalPtrTag(obj_ptr) != am_objid_tag) {
         Rf_error("Expected external pointer for object ID");
     }
     const AMobjId *obj_id = (const AMobjId *) R_ExternalPtrAddr(obj_ptr);
@@ -124,7 +125,7 @@ const AMobjId *get_objid(SEXP obj_ptr) {
  * @return SEXP external pointer to am_doc
  */
 SEXP get_doc_from_objid(SEXP obj_ptr) {
-    if (TYPEOF(obj_ptr) != EXTPTRSXP) {
+    if (TYPEOF(obj_ptr) != EXTPTRSXP || R_ExternalPtrTag(obj_ptr) != am_objid_tag) {
         Rf_error("Expected external pointer for am_object");
     }
 
@@ -158,7 +159,7 @@ SEXP C_get_doc_from_objid(SEXP obj_ptr) {
  * @return SEXP external pointer to the result
  */
 SEXP wrap_am_result(AMresult *result, SEXP parent_doc_sexp) {
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, parent_doc_sexp));
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(result, am_result_tag, parent_doc_sexp));
     R_RegisterCFinalizer(ext_ptr, am_result_finalizer);
     Rf_classgets(ext_ptr, Rf_mkString("am_result"));
     UNPROTECT(1);
@@ -182,7 +183,7 @@ SEXP wrap_doc_result(AMresult *result) {
     doc_wrapper->result = result;
     doc_wrapper->doc = doc;
 
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(doc_wrapper, R_NilValue, R_NilValue));
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr(doc_wrapper, am_doc_tag, R_NilValue));
     R_RegisterCFinalizer(ext_ptr, am_doc_finalizer);
 
     SEXP class = Rf_allocVector(STRSXP, 2);
@@ -206,7 +207,7 @@ SEXP am_wrap_objid(const AMobjId *obj_id, SEXP parent_result_sexp) {
     if (!obj_id) return R_NilValue;
 
     // No finalizer needed - obj_id is borrowed, parent will free it
-    SEXP ext_ptr = PROTECT(R_MakeExternalPtr((void *) obj_id, R_NilValue, parent_result_sexp));
+    SEXP ext_ptr = PROTECT(R_MakeExternalPtr((void *) obj_id, am_objid_tag, parent_result_sexp));
     Rf_classgets(ext_ptr, Rf_mkString("am_objid"));
     UNPROTECT(1);
     return ext_ptr;

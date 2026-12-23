@@ -51,7 +51,7 @@ SEXP C_am_cursor(SEXP obj_ptr, SEXP position, SEXP heads) {
     AMitemToCursor(item, &cursor);
 
     // Store obj_ptr in prot field so am_cursor_position can retrieve it
-    SEXP cursor_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, obj_ptr));
+    SEXP cursor_ptr = PROTECT(R_MakeExternalPtr(result, am_cursor_tag, obj_ptr));
     R_RegisterCFinalizer(cursor_ptr, am_result_finalizer);
 
     Rf_classgets(cursor_ptr, Rf_mkString("am_cursor"));
@@ -69,7 +69,7 @@ SEXP C_am_cursor(SEXP obj_ptr, SEXP position, SEXP heads) {
  * @return R integer (0-based position)
  */
 SEXP C_am_cursor_position(SEXP cursor_ptr, SEXP heads) {
-    if (TYPEOF(cursor_ptr) != EXTPTRSXP) {
+    if (TYPEOF(cursor_ptr) != EXTPTRSXP || R_ExternalPtrTag(cursor_ptr) != am_cursor_tag) {
         Rf_error("cursor must be an external pointer (am_cursor object)");
     }
 
@@ -133,7 +133,7 @@ SEXP C_am_cursor_position(SEXP cursor_ptr, SEXP heads) {
  * @return Raw vector containing the serialized cursor
  */
 SEXP C_am_cursor_to_bytes(SEXP cursor_ptr) {
-    if (TYPEOF(cursor_ptr) != EXTPTRSXP) {
+    if (TYPEOF(cursor_ptr) != EXTPTRSXP || R_ExternalPtrTag(cursor_ptr) != am_cursor_tag) {
         Rf_error("cursor must be an am_cursor object");
     }
 
@@ -166,14 +166,14 @@ SEXP C_am_cursor_from_bytes(SEXP bytes, SEXP obj_ptr) {
     if (TYPEOF(bytes) != RAWSXP) {
         Rf_error("bytes must be a raw vector");
     }
-    if (TYPEOF(obj_ptr) != EXTPTRSXP) {
+    if (TYPEOF(obj_ptr) != EXTPTRSXP || R_ExternalPtrTag(obj_ptr) != am_objid_tag) {
         Rf_error("obj must be a text object");
     }
 
     AMresult *result = AMcursorFromBytes(RAW(bytes), (size_t) XLENGTH(bytes));
     CHECK_RESULT(result, AM_VAL_TYPE_CURSOR);
 
-    SEXP cursor_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, obj_ptr));
+    SEXP cursor_ptr = PROTECT(R_MakeExternalPtr(result, am_cursor_tag, obj_ptr));
     R_RegisterCFinalizer(cursor_ptr, am_result_finalizer);
     Rf_classgets(cursor_ptr, Rf_mkString("am_cursor"));
 
@@ -188,7 +188,7 @@ SEXP C_am_cursor_from_bytes(SEXP bytes, SEXP obj_ptr) {
  * @return Character string
  */
 SEXP C_am_cursor_to_string(SEXP cursor_ptr) {
-    if (TYPEOF(cursor_ptr) != EXTPTRSXP) {
+    if (TYPEOF(cursor_ptr) != EXTPTRSXP || R_ExternalPtrTag(cursor_ptr) != am_cursor_tag) {
         Rf_error("cursor must be an am_cursor object");
     }
 
@@ -217,7 +217,7 @@ SEXP C_am_cursor_from_string(SEXP str, SEXP obj_ptr) {
     if (TYPEOF(str) != STRSXP || XLENGTH(str) != 1) {
         Rf_error("str must be a single character string");
     }
-    if (TYPEOF(obj_ptr) != EXTPTRSXP) {
+    if (TYPEOF(obj_ptr) != EXTPTRSXP || R_ExternalPtrTag(obj_ptr) != am_objid_tag) {
         Rf_error("obj must be a text object");
     }
 
@@ -227,7 +227,7 @@ SEXP C_am_cursor_from_string(SEXP str, SEXP obj_ptr) {
     AMresult *result = AMcursorFromStr(span);
     CHECK_RESULT(result, AM_VAL_TYPE_CURSOR);
 
-    SEXP cursor_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, obj_ptr));
+    SEXP cursor_ptr = PROTECT(R_MakeExternalPtr(result, am_cursor_tag, obj_ptr));
     R_RegisterCFinalizer(cursor_ptr, am_result_finalizer);
     Rf_classgets(cursor_ptr, Rf_mkString("am_cursor"));
 
@@ -243,10 +243,12 @@ SEXP C_am_cursor_from_string(SEXP str, SEXP obj_ptr) {
  * @return Logical scalar
  */
 SEXP C_am_cursor_equal(SEXP cursor1_ptr, SEXP cursor2_ptr) {
-    if (TYPEOF(cursor1_ptr) != EXTPTRSXP) {
+    if (TYPEOF(cursor1_ptr) != EXTPTRSXP ||
+        R_ExternalPtrTag(cursor1_ptr) != am_cursor_tag) {
         Rf_error("cursor1 must be an am_cursor object");
     }
-    if (TYPEOF(cursor2_ptr) != EXTPTRSXP) {
+    if (TYPEOF(cursor2_ptr) != EXTPTRSXP ||
+        R_ExternalPtrTag(cursor2_ptr) != am_cursor_tag) {
         Rf_error("cursor2 must be an am_cursor object");
     }
 

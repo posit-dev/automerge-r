@@ -13,7 +13,7 @@
  * @return R_NilValue (invisibly)
  */
 SEXP C_am_close(SEXP doc_ptr) {
-    if (TYPEOF(doc_ptr) != EXTPTRSXP) {
+    if (TYPEOF(doc_ptr) != EXTPTRSXP || R_ExternalPtrTag(doc_ptr) != am_doc_tag) {
         Rf_error("Expected external pointer for document");
     }
 
@@ -569,7 +569,7 @@ SEXP C_am_get_changes_added(SEXP doc1_ptr, SEXP doc2_ptr) {
     }
 
     // Wrap the AMresult as a parent ext_ptr to keep it alive
-    SEXP parent_ptr = PROTECT(R_MakeExternalPtr(result, R_NilValue, R_NilValue));
+    SEXP parent_ptr = PROTECT(R_MakeExternalPtr(result, am_result_tag, R_NilValue));
     R_RegisterCFinalizer(parent_ptr, am_result_finalizer);
 
     SEXP changes_list = PROTECT(Rf_allocVector(VECSXP, count));

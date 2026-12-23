@@ -17,6 +17,14 @@
 // Protect against malicious input causing stack overflow
 #define MAX_ERROR_MSG_SIZE 8192
 
+extern SEXP am_doc_tag;
+extern SEXP am_syncstate_tag;
+extern SEXP am_change_tag;
+extern SEXP am_result_tag;
+extern SEXP am_objid_tag;
+extern SEXP am_cursor_tag;
+extern SEXP am_view_point_tag;
+
 // Memory Management Structures ------------------------------------------------
 
 // Document wrapper
