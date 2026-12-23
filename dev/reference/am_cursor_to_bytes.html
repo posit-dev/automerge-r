@@ -84,7 +84,7 @@ cursor positions across R sessions.</p>
 <span class="r-in"><span><span class="va">cursor</span> <span class="op">&lt;-</span> <span class="fu"><a href="am_cursor.html">am_cursor</a></span><span class="op">(</span><span class="va">text_obj</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">bytes</span> <span class="op">&lt;-</span> <span class="fu">am_cursor_to_bytes</span><span class="op">(</span><span class="va">cursor</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">bytes</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 01 03 10 0c 5c a4 b9 f1 88 c3 8e dc b6 aa 67 fd 3f 3f 19 07 02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 01 03 10 aa 1a 08 3f 1f 89 f1 98 08 64 05 4c e1 42 ca ee 07 02</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Restore cursor later</span></span></span>
 <span class="r-in"><span><span class="va">restored</span> <span class="op">&lt;-</span> <span class="fu"><a href="am_cursor_from_bytes.html">am_cursor_from_bytes</a></span><span class="op">(</span><span class="va">bytes</span>, <span class="va">text_obj</span><span class="op">)</span></span></span>

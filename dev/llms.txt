@@ -2,9 +2,6 @@
 
 Conflict-free data synchronization for R
 
-[![Ask
-DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/posit-dev/automerge-r)
-
 `automerge` brings [Automerge](https://automerge.org/) CRDTs
 (Conflict-free Replicated Data Types) to R, enabling automatic merging
 of concurrent changes across distributed systems without conflicts. Work
@@ -41,12 +38,12 @@ am_commit(bob, "Bob's data")
 am_sync(alice, bob)
 alice
 #> <Automerge Document>
-#> Actor: c28e2b01ebc1e41aa256df3b3526678e 
+#> Actor: 474ca99681983bc2ac34abc14c4ad129 
 #> Root keys: 3 
 #> Keys: experiment, humidity, temperature
 bob
 #> <Automerge Document>
-#> Actor: c11c986856d5037966968d1e05da47af 
+#> Actor: a520bb1bd42db510448af43cbd048d8b 
 #> Root keys: 3 
 #> Keys: experiment, humidity, temperature
 ```
