@@ -7,30 +7,20 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r}
-#| include: false
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  eval = FALSE
-)
-```
-
 # Automerge R Package Quick Reference
 
 One-page reference for the `automerge` package. See full documentation with `?function_name`.
 
 ## Installation
 
-```{r}
-#| eval: false
+```r
 # From CRAN
 install.packages("automerge")
 ```
 
 ## Document Lifecycle
 
-```{r}
+```r
 library(automerge)
 
 # Create
@@ -74,7 +64,7 @@ am_close(doc) # Explicitly free resources (optional)
 
 ## Basic Access (Maps)
 
-```{r}
+```r
 # S3 operators
 doc[["key"]] <- "value" # Set value
 value <- doc[["key"]] # Get value
@@ -103,7 +93,7 @@ entries <- am_map_range(doc, AM_ROOT, "a", "m")
 
 ## Nested Objects
 
-```{r}
+```r
 # Automatic recursive conversion (recommended)
 am_put(
   doc,
@@ -129,7 +119,7 @@ name <- am_get(doc, user_obj, "name")
 
 ## Lists
 
-```{r}
+```r
 # Create list
 am_put(doc, AM_ROOT, "items", AM_OBJ_TYPE_LIST)
 items <- am_get(doc, AM_ROOT, "items")
@@ -154,7 +144,7 @@ sub <- am_list_range(doc, items, 2, 4)
 
 ## Text Objects
 
-```{r}
+```r
 # Text objects use 0-based inter-character positions
 # For the text "Hello":
 #  H e l l o
@@ -195,7 +185,7 @@ am_mark_clear(text_obj, 0, 5, "bold") # Remove a mark from range
 
 ## Value Types
 
-```{r}
+```r
 # NULL
 am_put(doc, AM_ROOT, "null", NULL)
 
@@ -233,7 +223,7 @@ am_put(doc, AM_ROOT, "notes", am_text()) # Text object
 
 ## Synchronization (High-Level)
 
-```{r}
+```r
 # Bidirectional sync (auto-converge)
 # Documents are modified in place
 rounds <- am_sync(doc1, doc2)
@@ -245,7 +235,7 @@ am_merge(doc1, doc2) # Merge doc2 into doc1
 
 ## Synchronization (Low-Level)
 
-```{r}
+```r
 # Create sync state
 sync_state <- am_sync_state()
 
@@ -275,7 +265,7 @@ repeat {
 
 ## History & Changes
 
-```{r}
+```r
 # Get heads (fingerprint of current state)
 heads <- am_get_heads(doc)
 
@@ -319,7 +309,7 @@ missing <- am_get_missing_deps(doc, heads) # With specific heads
 
 ## Author Identity & Masking
 
-```{r}
+```r
 # Named authors: a person-level identity, vs the device-level actor ID
 fork <- am_fork_author(doc, "alice") # Fork committing as "alice"
 
@@ -339,7 +329,7 @@ am_author_reveal(doc, "alice") # Make visible again
 
 ## View Points & Diffs
 
-```{r}
+```r
 # View points: heads + pinned write frontier
 before <- am_view_point(doc) # Capture current view
 heads <- am_view_heads(before) # Heads the view reads from
@@ -357,7 +347,7 @@ am_reset_diff_cursor(doc) # Stop tracking
 
 ## Attestation & Signatures
 
-```{r}
+```r
 # Key handling (Ed25519)
 secret <- am_attestation_keygen() # 32-byte secret key
 author <- am_attestation_author(secret) # 32-byte public key
@@ -385,7 +375,7 @@ am_attestation_verify(author, hash, sig) # TRUE/FALSE
 
 ## Conversion
 
-```{r}
+```r
 # R → Automerge
 doc <- as_automerge(list(name = "Alice", age = 30L))
 
@@ -398,7 +388,7 @@ text_str <- as.character(text_obj) # S3 method for text objects
 
 ## Pipe-Friendly Style
 
-```{r}
+```r
 doc <- am_create() |>
   am_put(AM_ROOT, "name", "Alice") |>
   am_put(AM_ROOT, "age", 30L) |>
@@ -407,7 +397,7 @@ doc <- am_create() |>
 
 ## File Operations
 
-```{r}
+```r
 # Save to file
 writeBin(am_save(doc), "document.automerge")
 
@@ -417,7 +407,7 @@ doc <- am_load(readBin("document.automerge", "raw", 1e6))
 
 ## Constants
 
-```{r}
+```r
 AM_ROOT # Root object (NULL)
 AM_OBJ_TYPE_LIST # "list"
 AM_OBJ_TYPE_MAP # "map"
@@ -431,7 +421,7 @@ AM_MARK_EXPAND_BOTH # "both" (expands at both boundaries)
 
 ## Getting Help
 
-```{r}
+```r
 # Function help
 ?am_create
 ?am_put
