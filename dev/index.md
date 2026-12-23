@@ -41,12 +41,12 @@ am_commit(bob, "Bob's data")
 am_sync(alice, bob)
 alice
 #> <Automerge Document>
-#> Actor: a26e2fff578b912adf737c1f42b31cf6 
+#> Actor: c28e2b01ebc1e41aa256df3b3526678e 
 #> Root keys: 3 
 #> Keys: experiment, humidity, temperature
 bob
 #> <Automerge Document>
-#> Actor: 5c5c438d5790f152a619bc6f76ebef80 
+#> Actor: c11c986856d5037966968d1e05da47af 
 #> Root keys: 3 
 #> Keys: experiment, humidity, temperature
 ```
@@ -58,10 +58,14 @@ bob
   timestamps
 - **Collaborative text editing**: Cursors and marks for rich text
   applications
+- **Change tracking**: View points and diffs describe what changed as
+  structured data
 - **Bidirectional sync**: High-level
   [`am_sync()`](https://posit-dev.github.io/automerge-r/dev/reference/am_sync.md)
   or low-level protocol access
 - **Offline-first**: Make changes offline, merge when connected
+- **Identity and privacy**: Named authors, masking, anonymization, and
+  optional Ed25519 attestation
 - **Cross-platform**: Interoperates with JavaScript and other Automerge
   implementations
 - **Zero dependencies**: Only base R required at runtime

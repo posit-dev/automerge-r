@@ -80,7 +80,7 @@ All logic lives in C.
 - `cursors.c`: Cursor and mark operations
 - `memory.c`: External pointer wrappers and finalizers
 - `errors.c`: Error handling with file/line context
-- `init.c`: R package registration (83 C functions)
+- `init.c`: R package registration (78 C functions)
 
 ## Formatter
 

@@ -48,7 +48,7 @@ all_changes <- am_get_changes(doc)
 all_changes
 #> [[1]]
 #> <Automerge Change>
-#> Hash: 59 81 02 1c ...
+#> Hash: 43 c6 76 be ...
 #> 
 
 am_close(doc)

@@ -2,6 +2,66 @@
 
 ## automerge (development version)
 
+- Updates vendored automerge library to 0.13.0.
+
+- Adds
+  [`am_anonymize()`](https://posit-dev.github.io/automerge-r/dev/reference/am_anonymize.md)
+  for anonymized copies of documents, with an optional seed for
+  reproducible output.
+
+- Adds author identity functions
+  [`am_fork_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_fork_author.md),
+  [`am_authors()`](https://posit-dev.github.io/automerge-r/dev/reference/am_authors.md),
+  [`am_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author.md),
+  [`am_author_for_actor()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_for_actor.md),
+  [`am_actors_for_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_actors_for_author.md)
+  and
+  [`am_author_hex()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_hex.md),
+  plus author masking via
+  [`am_author_mask()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_mask.md),
+  [`am_author_reveal()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_reveal.md)
+  and
+  [`am_author_is_masked()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_is_masked.md).
+
+- Adds publication state functions
+  [`am_has_unpublished_changes()`](https://posit-dev.github.io/automerge-r/dev/reference/am_has_unpublished_changes.md)
+  and
+  [`am_published_heads()`](https://posit-dev.github.io/automerge-r/dev/reference/am_published_heads.md).
+
+- Adds view points and diffs:
+  [`am_view_point()`](https://posit-dev.github.io/automerge-r/dev/reference/am_view_point.md),
+  [`am_view_at()`](https://posit-dev.github.io/automerge-r/dev/reference/am_view_at.md),
+  [`am_view_heads()`](https://posit-dev.github.io/automerge-r/dev/reference/am_view_heads.md)
+  and
+  [`am_diff()`](https://posit-dev.github.io/automerge-r/dev/reference/am_diff.md)
+  describe the changes between two views of a document as structured
+  patch data.
+
+- Adds
+  [`am_diff_incremental()`](https://posit-dev.github.io/automerge-r/dev/reference/am_diff_incremental.md)
+  for cheap repeated observation of a document, tracked with
+  [`am_update_diff_cursor()`](https://posit-dev.github.io/automerge-r/dev/reference/am_update_diff_cursor.md)
+  and
+  [`am_reset_diff_cursor()`](https://posit-dev.github.io/automerge-r/dev/reference/am_reset_diff_cursor.md).
+
+- Adds attestation and signatures: documents created with
+  [`am_doc_create_attested()`](https://posit-dev.github.io/automerge-r/dev/reference/am_doc_create_attested.md)
+  (or loaded with
+  [`am_load_attested()`](https://posit-dev.github.io/automerge-r/dev/reference/am_load_attested.md))
+  commit under an Ed25519 author key and publish local changes once
+  signatures are inserted.
+  [`am_signing_requests()`](https://posit-dev.github.io/automerge-r/dev/reference/am_signing_requests.md)
+  and
+  [`am_signatures_insert()`](https://posit-dev.github.io/automerge-r/dev/reference/am_signatures_insert.md)
+  drive the flow;
+  [`am_attestation_keygen()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_keygen.md),
+  [`am_attestation_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_author.md),
+  [`am_attestation_sign()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_sign.md)
+  and
+  [`am_attestation_verify()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_verify.md)
+  provide the key handling, while also accepting signatures from any
+  external Ed25519 signer.
+
 ## automerge 0.5.0
 
 CRAN release: 2026-07-08

@@ -37,12 +37,12 @@ changes <- am_load_changes(bytes)
 changes
 #> [[1]]
 #> <Automerge Change>
-#> Hash: 83 99 8f fe ...
+#> Hash: 33 20 74 7a ...
 #> Message: Add key 
 #> 
 #> [[2]]
 #> <Automerge Change>
-#> Hash: fc 44 c8 49 ...
+#> Hash: d5 7a 4b 8a ...
 #> Message: Add key2 
 #> 
 am_change_message(changes[[1]])  # "Add key"

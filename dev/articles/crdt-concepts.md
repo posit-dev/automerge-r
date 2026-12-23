@@ -83,16 +83,16 @@ am_merge(doc1, doc2)
 
 # One value wins (deterministic, all replicas agree)
 doc1[["name"]]
-#> [1] "Alice Johnson"
+#> [1] "Alice Smith"
 
 # To see all conflicting values (not just the winner), use am_map_get_all()
 all_values <- am_map_get_all(doc1, AM_ROOT, "name")
 all_values
 #> [[1]]
-#> [1] "Alice Smith"
+#> [1] "Alice Johnson"
 #> 
 #> [[2]]
-#> [1] "Alice Johnson"
+#> [1] "Alice Smith"
 
 am_close(doc1)
 am_close(doc2)
@@ -225,16 +225,16 @@ am_merge(doc_c1, doc_c2)
 
 # am_get returns the winner
 am_get(doc_c1, AM_ROOT, "status")
-#> [1] "archived"
+#> [1] "published"
 
 # am_map_get_all returns all conflicting values
 all_statuses <- am_map_get_all(doc_c1, AM_ROOT, "status")
 all_statuses
 #> [[1]]
-#> [1] "published"
+#> [1] "archived"
 #> 
 #> [[2]]
-#> [1] "archived"
+#> [1] "published"
 ```
 
 The same approach works for lists — when two peers concurrently update
@@ -263,15 +263,15 @@ am_merge(doc_l1, doc_l2)
 
 # Winner
 am_get(doc_l1, scores, 1)
-#> [1] 300
+#> [1] 200
 
 # All conflicting values
 am_list_get_all(doc_l1, scores, 1)
 #> [[1]]
-#> [1] 200
+#> [1] 300
 #> 
 #> [[2]]
-#> [1] 300
+#> [1] 200
 
 am_close(doc_c1)
 am_close(doc_c2)
@@ -350,7 +350,7 @@ am_text_splice(text12, 5, 0, " Everyone")
 am_merge(doc11, doc12)
 
 am_text_content(text11)
-#> [1] "Hello World Everyone"
+#> [1] "Hello Everyone World"
 
 am_close(doc11)
 am_close(doc12)
@@ -411,9 +411,9 @@ doc16[["updated_at"]] <- Sys.time()
 am_merge(doc15, doc16)
 
 doc15[["created_at"]]
-#> [1] "2026-08-07 15:41:40 UTC"
+#> [1] "2026-12-23 20:28:12 UTC"
 doc15[["updated_at"]]
-#> [1] "2026-08-07 15:41:40 UTC"
+#> [1] "2026-12-23 20:28:12 UTC"
 
 am_close(doc15)
 am_close(doc16)
@@ -578,6 +578,67 @@ str(marks)
 am_close(doc19)
 ```
 
+## Authors, Masking, and Anonymization
+
+Every change records an actor ID that identifies the editing replica: a
+device or session. Automerge also supports named authors: a person-level
+identity recorded in changes that propagates on merge and sync. A
+document commits under an author when forked with
+[`am_fork_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_fork_author.md):
+
+``` r
+
+doc28 <- am_create()
+alice <- am_fork_author(doc28, "alice")
+alice[["draft_notes"]] <- "alice's private notes"
+am_commit(alice)
+am_merge(doc28, alice)
+
+# The author identity travels with the changes
+am_authors(doc28)
+#> [[1]]
+#> [1] 61 6c 69 63 65
+rawToChar(am_author_for_actor(doc28, am_get_actor(alice)))
+#> [1] "alice"
+```
+
+### Masking: Visibility Without Deletion
+
+Masking hides an author’s changes from reads while leaving them in the
+document: they continue to merge and sync and can be revealed at any
+time. This is visibility control, not deletion — useful for drafts,
+moderation, or staged releases:
+
+``` r
+
+doc28[["draft_notes"]] # Visible
+#> [1] "alice's private notes"
+
+am_author_mask(doc28, "alice")
+doc28[["draft_notes"]] # NULL: hidden
+#> NULL
+am_author_is_masked(doc28, "alice") # TRUE
+#> [1] TRUE
+
+am_author_reveal(doc28, "alice")
+doc28[["draft_notes"]] # Visible again
+#> [1] "alice's private notes"
+
+am_close(doc28)
+am_close(alice)
+```
+
+### Anonymization: Sharing Structure Without Content
+
+[`am_anonymize()`](https://posit-dev.github.io/automerge-r/dev/reference/am_anonymize.md)
+returns a copy of a document with no original content, identity, or
+timing information remaining, but the same structure (key set, list
+lengths, text lengths). Anonymization is irreversible, so share the
+anonymized copy — never the original — with anyone who must not see the
+contents. For cryptographic proof of authorship instead, see the
+attestation flow in the [sync protocol
+vignette](https://posit-dev.github.io/automerge-r/dev/articles/sync-protocol.md).
+
 ## CRDT Design Trade-offs
 
 ### Storage Growth
@@ -597,7 +658,7 @@ am_commit(doc20)
 
 # Size includes all history
 length(am_save(doc20))
-#> [1] 508
+#> [1] 509
 
 am_close(doc20)
 ```

@@ -32,6 +32,8 @@ Create, save, load, and manage Automerge documents
   : Save incremental changes
 - [`am_load_incremental()`](https://posit-dev.github.io/automerge-r/dev/reference/am_load_incremental.md)
   : Load incremental changes into a document
+- [`am_anonymize()`](https://posit-dev.github.io/automerge-r/dev/reference/am_anonymize.md)
+  : Anonymize a document
 
 ## Actor Management
 
@@ -43,6 +45,29 @@ Get and set actor IDs
   : Get the actor ID as a hex string
 - [`am_set_actor()`](https://posit-dev.github.io/automerge-r/dev/reference/am_set_actor.md)
   : Set the actor ID of a document
+
+## Author Identity and Masking
+
+Named authors, author-actor mapping, and visibility masking
+
+- [`am_fork_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_fork_author.md)
+  : Fork a document for use by a different author
+- [`am_authors()`](https://posit-dev.github.io/automerge-r/dev/reference/am_authors.md)
+  : Get the author identities recorded in a document
+- [`am_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author.md)
+  : Get the local author identity of a document
+- [`am_author_for_actor()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_for_actor.md)
+  : Get the author associated with an actor
+- [`am_actors_for_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_actors_for_author.md)
+  : Get the actors associated with an author
+- [`am_author_hex()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_hex.md)
+  : Encode an author identity as a hex string
+- [`am_author_mask()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_mask.md)
+  : Mask an author's changes
+- [`am_author_reveal()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_reveal.md)
+  : Reveal a masked author's changes
+- [`am_author_is_masked()`](https://posit-dev.github.io/automerge-r/dev/reference/am_author_is_masked.md)
+  : Test whether an author is masked
 
 ## Object Operations
 
@@ -141,6 +166,31 @@ Sync documents across peers
 - [`am_sync_state_decode()`](https://posit-dev.github.io/automerge-r/dev/reference/am_sync_state_decode.md)
   : Deserialize a sync state
 
+## Attestation and Signatures
+
+Signed authorship and publication of changes
+
+- [`am_doc_create_attested()`](https://posit-dev.github.io/automerge-r/dev/reference/am_doc_create_attested.md)
+  : Create a new attested document
+- [`am_load_attested()`](https://posit-dev.github.io/automerge-r/dev/reference/am_load_attested.md)
+  : Load an attested document from binary format
+- [`am_signing_requests()`](https://posit-dev.github.io/automerge-r/dev/reference/am_signing_requests.md)
+  : Get the signing requests of an attested document
+- [`am_signatures_insert()`](https://posit-dev.github.io/automerge-r/dev/reference/am_signatures_insert.md)
+  : Insert signatures into a document
+- [`am_attestation_keygen()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_keygen.md)
+  : Generate an Ed25519 secret key for attestation
+- [`am_attestation_author()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_author.md)
+  : Derive the author identity of an attestation secret key
+- [`am_attestation_sign()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_sign.md)
+  : Sign a message with an attestation secret key
+- [`am_attestation_verify()`](https://posit-dev.github.io/automerge-r/dev/reference/am_attestation_verify.md)
+  : Verify a signature over a change hash
+- [`am_has_unpublished_changes()`](https://posit-dev.github.io/automerge-r/dev/reference/am_has_unpublished_changes.md)
+  : Test whether a document has unpublished changes
+- [`am_published_heads()`](https://posit-dev.github.io/automerge-r/dev/reference/am_published_heads.md)
+  : Get the published heads of a document
+
 ## History and Changes
 
 Track document history and inspect changes
@@ -179,6 +229,25 @@ Track document history and inspect changes
   : Get missing dependencies
 - [`am_load_changes()`](https://posit-dev.github.io/automerge-r/dev/reference/am_load_changes.md)
   : Load a document as individual changes
+
+## Views and Diffs
+
+Describe what changed between two views of a document
+
+- [`am_view_point()`](https://posit-dev.github.io/automerge-r/dev/reference/am_view_point.md)
+  : Capture the current view point of a document
+- [`am_view_at()`](https://posit-dev.github.io/automerge-r/dev/reference/am_view_at.md)
+  : Capture the view point of a document at the given heads
+- [`am_view_heads()`](https://posit-dev.github.io/automerge-r/dev/reference/am_view_heads.md)
+  : Get the heads of a view point
+- [`am_diff()`](https://posit-dev.github.io/automerge-r/dev/reference/am_diff.md)
+  : Compare a document at two view points
+- [`am_diff_incremental()`](https://posit-dev.github.io/automerge-r/dev/reference/am_diff_incremental.md)
+  : Get accumulated view changes and advance the diff cursor
+- [`am_update_diff_cursor()`](https://posit-dev.github.io/automerge-r/dev/reference/am_update_diff_cursor.md)
+  : Start tracking view changes without returning patches
+- [`am_reset_diff_cursor()`](https://posit-dev.github.io/automerge-r/dev/reference/am_reset_diff_cursor.md)
+  : Stop tracking view changes
 
 ## Type Constructors
 
@@ -253,3 +322,5 @@ R methods for Automerge objects
   : Convert document root to R list
 - [`str(`*`<am_doc>`*`)`](https://posit-dev.github.io/automerge-r/dev/reference/str.am_doc.md)
   : Display the structure of an Automerge document
+- [`print(`*`<am_view_point>`*`)`](https://posit-dev.github.io/automerge-r/dev/reference/print.am_view_point.md)
+  : Print Automerge view point

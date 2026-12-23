@@ -42,7 +42,7 @@ head_hash <- heads[[1]]
 change <- am_get_change_by_hash(doc, head_hash)
 change
 #> <Automerge Change>
-#> Hash: a9 20 5c b5 ...
+#> Hash: bb 8a a2 23 ...
 #> Message: Add key 
 am_change_message(change)  # "Add key"
 #> [1] "Add key"

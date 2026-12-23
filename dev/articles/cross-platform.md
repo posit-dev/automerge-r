@@ -569,6 +569,16 @@ enabling:
 - Network synchronization (HTTP, WebSockets)
 - Conflict-free merging regardless of edit order
 
+Two document features affect what saved bytes contain: anonymized copies
+([`am_anonymize()`](https://posit-dev.github.io/automerge-r/dev/reference/am_anonymize.md))
+save and load like any document, while attested documents
+([`am_doc_create_attested()`](https://posit-dev.github.io/automerge-r/dev/reference/am_doc_create_attested.md))
+embed Ed25519 signature proofs in their saved bytes and must be loaded
+with
+[`am_load_attested()`](https://posit-dev.github.io/automerge-r/dev/reference/am_load_attested.md),
+not
+[`am_load()`](https://posit-dev.github.io/automerge-r/dev/reference/am_load.md).
+
 ## Troubleshooting
 
 ### Character Encoding Issues

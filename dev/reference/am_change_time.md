@@ -32,7 +32,7 @@ am_commit(doc, "Add key", Sys.time())
 
 history <- am_get_changes(doc)
 am_change_time(history[[1]])
-#> [1] "2026-08-07 15:41:23 UTC"
+#> [1] "2026-12-23 20:27:55 UTC"
 
 am_close(doc)
 ```

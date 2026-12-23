@@ -147,9 +147,9 @@ repeat {
 round
 #> [1] 3
 peer3[["source"]]
-#> [1] "peer4"
+#> [1] "peer3"
 peer4[["source"]]
-#> [1] "peer4"
+#> [1] "peer3"
 
 am_close(peer3)
 am_close(peer4)
@@ -382,16 +382,16 @@ for (i in seq_along(history)) {
 # Extract multiple fields from the same change
 change <- history[[2]]
 am_change_hash(change)     # Unique hash
-#>  [1] 49 ae 1a 14 bb 93 a4 40 75 a9 44 74 0a 20 0b f2 7f 59 e7 b5 da 96
-#> [23] b7 6e 2e 5c 34 0a 0a 5f 22 ac
+#>  [1] a8 f3 7b 69 24 a3 bf 2f e4 e8 21 ae eb de f3 da 80 12 84 e9 e9 66
+#> [23] 99 30 ba ba 46 25 74 34 83 40
 am_change_actor_id(change) # Who made this change
-#>  [1] 80 5a d8 f9 f2 4c 23 c4 bc 7d ff 17 cb db 95 74
+#>  [1] 97 43 e6 e8 66 48 f9 4d d4 66 93 81 16 19 bd ca
 am_change_time(change)     # When
 #> [1] "1970-01-01 UTC"
 am_change_deps(change)     # Parent changes
 #> [[1]]
-#>  [1] 5c f2 b8 42 4f 98 8b 24 5b 0d e7 7d a2 45 9d bf e5 d8 d5 86 b4 94
-#> [23] eb 49 88 f8 bc 69 6a e7 46 7f
+#>  [1] 7e 1f 1b 89 9e c0 3b 76 62 d3 64 70 85 16 5a 48 c1 f6 66 b8 3d b5
+#> [23] 28 fb 44 48 c4 f2 5f 24 30 01
 am_change_size(change)     # Number of operations
 #> [1] 2
 
@@ -399,7 +399,7 @@ am_change_size(change)     # Number of operations
 changes_since_v1 <- am_get_changes(doc_main, heads_v1)
 str(changes_since_v1)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x5572379d1bb0>
+#>  $ :Class 'am_change' <pointer: 0x55d171bd4740>
 
 am_close(doc_main)
 ```
@@ -488,10 +488,10 @@ y_changes <- am_get_changes(peer_y, common_heads)
 
 str(x_changes)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x557238e18e00>
+#>  $ :Class 'am_change' <pointer: 0x55d174762250>
 str(y_changes)
 #> List of 1
-#>  $ :Class 'am_change' <pointer: 0x557232ca89b0>
+#>  $ :Class 'am_change' <pointer: 0x55d1733b66e0>
 
 # Sync to merge divergent histories
 rounds <- am_sync(peer_x, peer_y)
@@ -548,6 +548,68 @@ am_close(base)
 am_close(editor1)
 am_close(editor2)
 ```
+
+## Attested Documents
+
+An attested document commits under a fixed Ed25519 author key, and its
+changes remain unpublished drafts until a valid signature is inserted.
+The sync protocol does not apply:
+[`am_sync()`](https://posit-dev.github.io/automerge-r/dev/reference/am_sync.md)
+is rejected for attested documents, and
+[`am_merge()`](https://posit-dev.github.io/automerge-r/dev/reference/am_merge.md)
+requires both documents attested or both unattested. Transfer published
+history with
+[`am_save()`](https://posit-dev.github.io/automerge-r/dev/reference/am_save.md)
+/
+[`am_load_attested()`](https://posit-dev.github.io/automerge-r/dev/reference/am_load_attested.md)
+or by merging:
+
+``` r
+
+secret <- am_attestation_keygen()
+author <- am_attestation_author(secret)
+doc_att <- am_doc_create_attested(author)
+
+doc_att[["key"]] <- "value"
+am_commit(doc_att, "draft")
+
+# Committed but not yet published
+am_has_unpublished_changes(doc_att) # TRUE
+#> [1] TRUE
+
+# Sign each request's message and insert the signatures
+requests <- am_signing_requests(doc_att)
+sigs <- lapply(requests, function(r) am_attestation_sign(r$message, secret))
+am_signatures_insert(doc_att, lapply(requests, function(r) r$hash), sigs)
+#> [[1]]
+#> [[1]]$hash
+#>  [1] 7e 01 87 10 7f 02 8b 1f d8 8b 3c 43 77 e1 6f ee f7 1a 5c 76 e0 0a
+#> [23] 8e e1 30 a9 95 5e d4 ca cf 5c
+#> 
+#> [[1]]$status
+#> [1] "stored"
+#> 
+#> [[1]]$error
+#> NULL
+
+am_has_unpublished_changes(doc_att) # FALSE: published
+#> [1] FALSE
+am_published_heads(doc_att)
+#> [[1]]
+#>  [1] 7e 01 87 10 7f 02 8b 1f d8 8b 3c 43 77 e1 6f ee f7 1a 5c 76 e0 0a
+#> [23] 8e e1 30 a9 95 5e d4 ca cf 5c
+
+# Saved bytes carry signature proofs: load with am_load_attested()
+doc_copy <- am_load_attested(am_save(doc_att), author)
+am_equal(doc_att, doc_copy) # TRUE
+#> [1] TRUE
+
+am_close(doc_att)
+am_close(doc_copy)
+```
+
+Signatures are standard Ed25519, so any external signer can produce
+them; only the 64-byte signature enters the document.
 
 ## Sync Performance
 

@@ -43,7 +43,7 @@ library(automerge)
 doc <- am_create()
 print(doc)
 #> <Automerge Document>
-#> Actor: 79131a61e4a741cc0d3643ac638cad47 
+#> Actor: 0502a510a836561f33ce782c6dc8729f 
 #> Root keys: 0
 ```
 
@@ -311,7 +311,7 @@ am_put(doc9, AM_ROOT, "created_at", Sys.time())
 am_put(doc9, AM_ROOT, "updated_at", Sys.time())
 
 doc9[["created_at"]]
-#> [1] "2026-08-07 15:41:37 UTC"
+#> [1] "2026-12-23 20:28:09 UTC"
 
 am_close(doc9)
 ```
@@ -426,6 +426,38 @@ am_close(doc11)
 am_close(doc11b)
 ```
 
+### Anonymizing a Document
+
+[`am_anonymize()`](https://posit-dev.github.io/automerge-r/dev/reference/am_anonymize.md)
+returns a copy of a document with its content and history anonymized: it
+preserves the structure (key set, list lengths, text lengths) while
+rewriting all scalar values, actor IDs, commit messages, and timestamps.
+Use it to share a realistic document without exposing its contents:
+
+``` r
+
+doc_private <- am_create()
+doc_private[["secret"]] <- "sensitive"
+am_commit(doc_private, "private message")
+
+anon <- am_anonymize(doc_private)
+am_length(anon, AM_ROOT) # Structure preserved
+#> [1] 1
+am_keys(anon, AM_ROOT)   # Keys rewritten
+#> [1] "C#JZ#w"
+
+# Pass a 32-byte seed for reproducible output
+seed <- as.raw(1:32)
+identical(
+  am_save(am_anonymize(doc_private, seed)),
+  am_save(am_anonymize(doc_private, seed))
+) # TRUE
+#> [1] TRUE
+
+am_close(doc_private)
+am_close(anon)
+```
+
 ### Merging Documents
 
 Merge changes from one document into another:
@@ -512,15 +544,15 @@ history <- am_get_changes(doc14)
 history
 #> [[1]]
 #> <Automerge Change>
-#> Hash: 35 1f 84 59 ...
+#> Hash: 39 83 6d cf ...
 #> Message: Initial setup 
-#> Time: 2026-08-07 15:41:37 
+#> Time: 2026-12-23 20:28:09 
 #> 
 #> [[2]]
 #> <Automerge Change>
-#> Hash: 6e d9 a4 c6 ...
+#> Hash: cb c3 85 86 ...
 #> Message: Set version 
-#> Time: 2026-08-07 15:41:37
+#> Time: 2026-12-23 20:28:09
 
 # Inspect each change - no parsing needed
 for (i in seq_along(history)) {
@@ -539,24 +571,122 @@ for (i in seq_along(history)) {
 # Extract many fields from the same change
 change <- history[[2]]
 am_change_hash(change)     # Unique 32-byte hash
-#>  [1] 6e d9 a4 c6 23 3b c7 a2 07 03 69 e8 25 73 ab 58 bc f4 09 2f e9 76
-#> [23] 1b 89 8c 5e 38 64 60 37 6c 15
+#>  [1] cb c3 85 86 25 18 ab f5 b0 84 07 5b e1 16 05 4b bc 3c 4f 98 74 0d
+#> [23] 22 3b ef b0 ff f7 73 59 e9 eb
 am_change_message(change)  # Commit message
 #> [1] "Set version"
 am_change_time(change)     # Timestamp
-#> [1] "2026-08-07 15:41:37 UTC"
+#> [1] "2026-12-23 20:28:09 UTC"
 am_change_seq(change)      # Sequence number
 #> [1] 2
 am_change_actor_id(change) # Who made the change
-#>  [1] e1 24 db 4b 17 5b 03 8e 4d c7 29 06 88 c4 7a 10
+#>  [1] db 48 c9 12 b2 f0 91 e2 f3 db d0 5f bf cb bf 4b
 am_change_deps(change)     # Parent change hashes
 #> [[1]]
-#>  [1] 35 1f 84 59 94 17 0a 3b 05 0a 2d c8 2f a4 01 65 9b b5 11 7c b9 0c
-#> [23] e9 d3 58 2f fc 71 53 b6 37 45
+#>  [1] 39 83 6d cf e4 b6 11 9a d9 93 e8 0e 07 7c 51 79 40 fb af 49 88 45
+#> [23] a2 54 3a 93 7c 21 22 13 b6 38
 am_change_size(change)     # Number of operations
 #> [1] 1
 
 am_close(doc14)
+```
+
+## Seeing What Changed: View Points and Diffs
+
+Beyond inspecting individual changes, you can ask “what changed?”
+directly. A view point captures the document state you are reading from,
+and
+[`am_diff()`](https://posit-dev.github.io/automerge-r/dev/reference/am_diff.md)
+describes the difference between two view points as structured patches —
+the foundation for fine-grained reactivity, audit queries, and event
+triggers:
+
+``` r
+
+doc16 <- am_create()
+doc16[["title"]] <- "My Document"
+doc16[["count"]] <- 1L
+am_commit(doc16, "Initial content")
+
+# Capture a view point before making changes
+before <- am_view_point(doc16)
+
+doc16[["count"]] <- 2L
+doc16[["done"]] <- TRUE
+am_commit(doc16, "Updates")
+
+# What changed between the two views?
+am_diff(doc16, before)
+#> [[1]]
+#> [[1]]$path
+#> [[1]]$path[[1]]
+#> [1] "count"
+#> 
+#> 
+#> [[1]]$action
+#> [1] "put"
+#> 
+#> [[1]]$value
+#> [1] 2
+#> 
+#> [[1]]$conflict
+#> [1] FALSE
+#> 
+#> 
+#> [[2]]
+#> [[2]]$path
+#> [[2]]$path[[1]]
+#> [1] "done"
+#> 
+#> 
+#> [[2]]$action
+#> [1] "put"
+#> 
+#> [[2]]$value
+#> [1] TRUE
+#> 
+#> [[2]]$conflict
+#> [1] FALSE
+
+am_close(doc16)
+```
+
+Each patch records the `path` to the changed property, the kind of
+change (`"put"`, `"insert"`, `"splice"`, `"increment"`, `"delete"`,
+`"mark"`, or `"conflict"`), and action-specific details such as the new
+`value`.
+
+A diff scans the document’s history, so for repeated observation use the
+diff cursor instead: it tracks the document as you go and reports only
+what changed since the last call, with no scan:
+
+``` r
+
+doc17 <- am_create()
+am_update_diff_cursor(doc17) # Start tracking from the current view
+
+doc17[["status"]] <- "live"
+am_commit(doc17, "Set status")
+
+am_diff_incremental(doc17) # Patches for "status" only
+#> [[1]]
+#> [[1]]$path
+#> [[1]]$path[[1]]
+#> [1] "status"
+#> 
+#> 
+#> [[1]]$action
+#> [1] "put"
+#> 
+#> [[1]]$value
+#> [1] "live"
+#> 
+#> [[1]]$conflict
+#> [1] FALSE
+am_diff_incremental(doc17) # Empty list: nothing changed since
+#> list()
+
+am_close(doc17)
 ```
 
 ## Time Travel: Undoing Changes

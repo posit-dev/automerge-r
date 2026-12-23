@@ -50,6 +50,10 @@ am_commit_empty(doc, "checkpoint") # Create empty change (bookkeeping)
 inc <- am_save_incremental(doc) # Only changes since last save
 am_load_incremental(doc, inc) # Apply incremental changes
 
+# Anonymize
+anon <- am_anonymize(doc) # Copy with content and history anonymized
+anon <- am_anonymize(doc, seed) # 32-byte raw seed: reproducible output
+
 # Cleanup
 am_close(doc) # Explicitly free resources (optional)
 ```
@@ -305,6 +309,75 @@ changes <- am_load_changes(bytes) # From am_save() output
 # Check document completeness
 missing <- am_get_missing_deps(doc)
 missing <- am_get_missing_deps(doc, heads) # With specific heads
+```
+
+### Author Identity & Masking
+
+``` r
+
+# Named authors: a person-level identity, vs the device-level actor ID
+fork <- am_fork_author(doc, "alice") # Fork committing as "alice"
+
+authors <- am_authors(doc) # All recorded authors (list of raw vectors)
+author <- am_author(doc) # Local author, or NULL
+hex <- am_author_hex(author) # Author bytes as hex string
+
+# Author <-> actor mapping
+author <- am_author_for_actor(doc, actor_id) # Author of an actor
+actors <- am_actors_for_author(doc, "alice") # Actors of an author
+
+# Masking hides an author's changes from reads without deleting them
+am_author_mask(doc, "alice") # Hide alice's changes
+am_author_is_masked(doc, "alice") # TRUE
+am_author_reveal(doc, "alice") # Make visible again
+```
+
+### View Points & Diffs
+
+``` r
+
+# View points: heads + pinned write frontier
+before <- am_view_point(doc) # Capture current view
+heads <- am_view_heads(before) # Heads the view reads from
+view <- am_view_at(doc, heads) # View at historical heads
+
+# What changed? Structured patches between two views
+patches <- am_diff(doc, before) # before -> current view
+patches <- am_diff(doc, before, after) # Between two view points
+
+# Cheap repeated observation (no history scan)
+am_update_diff_cursor(doc) # Start tracking from current view
+patches <- am_diff_incremental(doc) # Patches since last call
+am_reset_diff_cursor(doc) # Stop tracking
+```
+
+### Attestation & Signatures
+
+``` r
+
+# Key handling (Ed25519)
+secret <- am_attestation_keygen() # 32-byte secret key
+author <- am_attestation_author(secret) # 32-byte public key
+
+# Attested documents (signed authorship)
+doc <- am_doc_create_attested(author) # Create attested document
+doc <- am_load_attested(bytes, author) # Load attested document
+
+# Publish flow: commits stay drafts until signed
+am_commit(doc, "draft")
+requests <- am_signing_requests(doc) # Changes awaiting signature
+sigs <- lapply(requests, function(r) am_attestation_sign(r$message, secret))
+am_signatures_insert(doc, lapply(requests, function(r) r$hash), sigs)
+
+# Publication state
+am_has_unpublished_changes(doc) # FALSE once signatures inserted
+heads <- am_published_heads(doc) # Published heads
+
+# Verify a signature over a change hash
+am_attestation_verify(author, hash, sig) # TRUE/FALSE
+
+# Note: attested docs reject am_sync(); transfer via am_save() /
+# am_load_attested() or am_merge() between attested documents
 ```
 
 ### Conversion

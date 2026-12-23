@@ -37,7 +37,7 @@ text_obj <- am_get(doc, AM_ROOT, "text")
 cursor <- am_cursor(text_obj, 5)
 bytes <- am_cursor_to_bytes(cursor)
 bytes
-#>  [1] 01 03 10 6c bd c7 aa ce ef dd 53 e9 fc 24 69 6e 10 81 09 07 02
+#>  [1] 01 03 10 35 a9 3e 85 50 0b 4d cd 1b a1 17 fb 80 a5 a2 d5 07 02
 
 # Restore cursor later
 restored <- am_cursor_from_bytes(bytes, text_obj)
