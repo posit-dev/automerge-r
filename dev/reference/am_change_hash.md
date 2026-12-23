@@ -35,8 +35,8 @@ am_commit(doc, "Add key")
 history <- am_get_changes(doc)
 hash <- am_change_hash(history[[1]])
 hash
-#>  [1] 27 43 12 72 6d f8 7f 57 0c 94 8f e6 ad 85 86 1a 43 f6 52 da a2 4e
-#> [23] 4e 2c 73 7f 3d 55 93 9d 54 56
+#>  [1] a5 7b 8c a4 5b a1 26 88 51 57 58 21 d1 4a c9 ab d2 f5 1f 1e 8c c6
+#> [23] 87 53 64 9c 66 5f 9a 5c e5 73
 
 am_close(doc)
 ```

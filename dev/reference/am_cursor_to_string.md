@@ -36,7 +36,7 @@ text_obj <- am_get(doc, AM_ROOT, "text")
 cursor <- am_cursor(text_obj, 5)
 str <- am_cursor_to_string(cursor)
 str
-#> [1] "7@32655f87319e18c8bb39a2fadc9d7e72"
+#> [1] "7@a4d9a3d97ffc1bd851db9ac0dc9f5d17"
 
 # Restore cursor later
 restored <- am_cursor_from_string(str, text_obj)

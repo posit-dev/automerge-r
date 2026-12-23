@@ -31,12 +31,12 @@ For a hex string representation, use
 doc <- am_create()
 actor <- am_get_actor(doc)
 actor
-#>  [1] 55 c1 93 f7 6e 80 14 7f 04 88 b3 0b 66 3f 01 6c
+#>  [1] 00 89 63 57 af 26 df 82 40 62 f6 98 94 80 5b ef
 
 # Use am_get_actor_hex() for display
 actor_hex <- am_get_actor_hex(doc)
 cat("Actor ID:", actor_hex, "\n")
-#> Actor ID: 55c193f76e80147f0488b30b663f016c 
+#> Actor ID: 00896357af26df824062f69894805bef 
 
 am_close(doc)
 ```
