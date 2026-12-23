@@ -78,8 +78,8 @@ am_has_unpublished_changes(doc)  # FALSE: published
 #> [1] FALSE
 am_published_heads(doc)
 #> [[1]]
-#>  [1] 97 7f 24 e4 e8 d1 33 0a bb d8 92 44 38 e6 89 0f c7 35 e4 12 fb ba
-#> [23] e7 3a 06 17 d0 97 c9 01 62 78
+#>  [1] 53 03 de 2f 6e ce 24 e4 ee d2 69 3e 03 d3 8f ff 6f 11 2f cd f1 72
+#> [23] c0 d3 cd 60 03 55 8f 94 6d 99
 #> 
 
 am_close(doc)

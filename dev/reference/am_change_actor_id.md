@@ -31,7 +31,7 @@ am_commit(doc, "Add key")
 history <- am_get_changes(doc)
 actor <- am_change_actor_id(history[[1]])
 actor
-#>  [1] 3b 17 bf 0f c2 64 56 a9 ad e4 d4 82 13 ed 88 b1
+#>  [1] 76 e9 d1 94 41 b7 ba 9a b1 f3 49 e5 54 c5 46 79
 
 # Should match the document's actor
 identical(actor, am_get_actor(doc))  # TRUE

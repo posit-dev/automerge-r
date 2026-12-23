@@ -444,16 +444,16 @@ document has all its dependencies with
 <span><span class="co"># Extract multiple fields from the same change</span></span>
 <span><span class="va">change</span> <span class="op">&lt;-</span> <span class="va">history</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/am_change_hash.html">am_change_hash</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># Unique hash</span></span>
-<span><span class="co">#&gt;  [1] b1 f9 40 36 76 6a 25 f4 ee ff 51 e4 00 d0 98 10 20 c9 9f 7b 7e ef</span></span>
-<span><span class="co">#&gt; [23] 18 49 67 e7 ca 99 44 fe 61 90</span></span>
+<span><span class="co">#&gt;  [1] 0d 94 52 d1 81 12 4a 3d fe 71 26 31 10 67 50 2d a7 0b 77 bc 51 8c</span></span>
+<span><span class="co">#&gt; [23] 1f ea 2e b0 01 d7 fa 52 15 d7</span></span>
 <span><span class="fu"><a href="../reference/am_change_actor_id.html">am_change_actor_id</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span> <span class="co"># Who made this change</span></span>
-<span><span class="co">#&gt;  [1] e1 4e f9 65 ac 5b 87 68 23 c0 fb b2 67 51 23 66</span></span>
+<span><span class="co">#&gt;  [1] 7b 06 ef 7c 49 13 01 2b 7c f9 7e c0 64 1d 56 17</span></span>
 <span><span class="fu"><a href="../reference/am_change_time.html">am_change_time</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># When</span></span>
 <span><span class="co">#&gt; [1] "1970-01-01 UTC"</span></span>
 <span><span class="fu"><a href="../reference/am_change_deps.html">am_change_deps</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># Parent changes</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt;  [1] 05 77 a5 a0 ce 84 3a 89 45 cf a7 9e 8c c2 e4 8f db c4 13 ab 07 1c</span></span>
-<span><span class="co">#&gt; [23] 32 64 f9 28 6e 4b bd 37 81 cd</span></span>
+<span><span class="co">#&gt;  [1] 2d ef dd 7b d7 a6 f6 f7 a6 0a a1 33 b8 93 d0 d4 fa a4 ce d2 12 bd</span></span>
+<span><span class="co">#&gt; [23] 13 48 a1 d1 50 6e e2 ac 6a 94</span></span>
 <span><span class="fu"><a href="../reference/am_change_size.html">am_change_size</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span>     <span class="co"># Number of operations</span></span>
 <span><span class="co">#&gt; [1] 2</span></span>
 <span></span>
@@ -461,7 +461,7 @@ document has all its dependencies with
 <span><span class="va">changes_since_v1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/am_get_changes.html">am_get_changes</a></span><span class="op">(</span><span class="va">doc_main</span>, <span class="va">heads_v1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">changes_since_v1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 1</span></span>
-<span><span class="co">#&gt;  $ :Class 'am_change' &lt;pointer: 0x560a7639d220&gt;</span></span>
+<span><span class="co">#&gt;  $ :Class 'am_change' &lt;pointer: 0x55f762a89dc0&gt;</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/am_close.html">am_close</a></span><span class="op">(</span><span class="va">doc_main</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -547,10 +547,10 @@ document has all its dependencies with
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">x_changes</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 1</span></span>
-<span><span class="co">#&gt;  $ :Class 'am_change' &lt;pointer: 0x560a78de1830&gt;</span></span>
+<span><span class="co">#&gt;  $ :Class 'am_change' &lt;pointer: 0x55f760cc9730&gt;</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">y_changes</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 1</span></span>
-<span><span class="co">#&gt;  $ :Class 'am_change' &lt;pointer: 0x560a7aa2c1a0&gt;</span></span>
+<span><span class="co">#&gt;  $ :Class 'am_change' &lt;pointer: 0x55f75fe6ff80&gt;</span></span>
 <span></span>
 <span><span class="co"># Sync to merge divergent histories</span></span>
 <span><span class="va">rounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/am_sync.html">am_sync</a></span><span class="op">(</span><span class="va">peer_x</span>, <span class="va">peer_y</span><span class="op">)</span></span>
@@ -600,7 +600,7 @@ document has all its dependencies with
 <span></span>
 <span><span class="co"># Status: Deterministic conflict resolution (one value wins)</span></span>
 <span><span class="va">editor1</span><span class="op">[[</span><span class="st">"status"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] "published"</span></span>
+<span><span class="co">#&gt; [1] "review"</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/am_close.html">am_close</a></span><span class="op">(</span><span class="va">base</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/am_close.html">am_close</a></span><span class="op">(</span><span class="va">editor1</span><span class="op">)</span></span>
@@ -634,8 +634,8 @@ merging:</p>
 <span><span class="fu"><a href="../reference/am_signatures_insert.html">am_signatures_insert</a></span><span class="op">(</span><span class="va">doc_att</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">requests</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="va">r</span><span class="op">$</span><span class="va">hash</span><span class="op">)</span>, <span class="va">sigs</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; [[1]]$hash</span></span>
-<span><span class="co">#&gt;  [1] d9 84 5d c0 13 61 58 a5 22 d9 ed 4f f8 42 14 98 64 84 3f fb 94 95</span></span>
-<span><span class="co">#&gt; [23] b5 85 84 c4 73 58 01 da 21 13</span></span>
+<span><span class="co">#&gt;  [1] 89 8b e2 b6 58 e1 cd 7e 25 53 6e 0a e4 2e b5 2e 83 a6 c2 e6 2b 29</span></span>
+<span><span class="co">#&gt; [23] 07 2b 03 06 f0 fc e7 da b5 f2</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[1]]$status</span></span>
 <span><span class="co">#&gt; [1] "stored"</span></span>
@@ -647,8 +647,8 @@ merging:</p>
 <span><span class="co">#&gt; [1] FALSE</span></span>
 <span><span class="fu"><a href="../reference/am_published_heads.html">am_published_heads</a></span><span class="op">(</span><span class="va">doc_att</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt;  [1] d9 84 5d c0 13 61 58 a5 22 d9 ed 4f f8 42 14 98 64 84 3f fb 94 95</span></span>
-<span><span class="co">#&gt; [23] b5 85 84 c4 73 58 01 da 21 13</span></span>
+<span><span class="co">#&gt;  [1] 89 8b e2 b6 58 e1 cd 7e 25 53 6e 0a e4 2e b5 2e 83 a6 c2 e6 2b 29</span></span>
+<span><span class="co">#&gt; [23] 07 2b 03 06 f0 fc e7 da b5 f2</span></span>
 <span></span>
 <span><span class="co"># Saved bytes carry signature proofs: load with am_load_attested()</span></span>
 <span><span class="va">doc_copy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/am_load_attested.html">am_load_attested</a></span><span class="op">(</span><span class="fu"><a href="../reference/am_save.html">am_save</a></span><span class="op">(</span><span class="va">doc_att</span><span class="op">)</span>, <span class="va">author</span><span class="op">)</span></span>

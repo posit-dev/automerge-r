@@ -44,7 +44,7 @@ changes <- am_get_changes_added(doc1, doc2)
 changes
 #> [[1]]
 #> <Automerge Change>
-#> Hash: 27 f0 07 c6 ...
+#> Hash: fe ae d1 f5 ...
 #> Message: Add y 
 #> 
 

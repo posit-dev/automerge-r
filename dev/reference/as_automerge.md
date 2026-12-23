@@ -52,7 +52,7 @@ data <- list(
 doc <- as_automerge(data)
 doc
 #> <Automerge Document>
-#> Actor: 77699624b43db5250cf0c97780549857 
+#> Actor: bf3e6df389c1d212dab9bf4c67a1d755 
 #> Root keys: 4 
 #> Keys: age, metadata, name, scores 
 doc[["name"]]  # "Alice"

@@ -43,7 +43,7 @@ library(automerge)
 doc <- am_create()
 print(doc)
 #> <Automerge Document>
-#> Actor: 91efcbc547be8c3e226f7ed9d8b6382f 
+#> Actor: 86631df4a24c289c13027d316b8fd942 
 #> Root keys: 0
 ```
 
@@ -311,7 +311,7 @@ am_put(doc9, AM_ROOT, "created_at", Sys.time())
 am_put(doc9, AM_ROOT, "updated_at", Sys.time())
 
 doc9[["created_at"]]
-#> [1] "2026-12-23 21:49:58 UTC"
+#> [1] "2026-12-23 21:54:14 UTC"
 
 am_close(doc9)
 ```
@@ -444,7 +444,7 @@ anon <- am_anonymize(doc_private)
 am_length(anon, AM_ROOT) # Structure preserved
 #> [1] 1
 am_keys(anon, AM_ROOT)   # Keys rewritten
-#> [1] "w[Me[]"
+#> [1] "vPwIPA"
 
 # Pass a 32-byte seed for reproducible output
 seed <- as.raw(1:32)
@@ -482,7 +482,7 @@ doc12[["value1"]]
 doc12[["value2"]]
 #> [1] 200
 doc12[["source"]] # One value wins deterministically for conflicting keys
-#> [1] "doc12"
+#> [1] "doc13"
 
 am_close(doc12)
 am_close(doc13)
@@ -544,15 +544,15 @@ history <- am_get_changes(doc14)
 history
 #> [[1]]
 #> <Automerge Change>
-#> Hash: 59 c4 20 a4 ...
+#> Hash: ac 57 c8 43 ...
 #> Message: Initial setup 
-#> Time: 2026-12-23 21:49:58 
+#> Time: 2026-12-23 21:54:15 
 #> 
 #> [[2]]
 #> <Automerge Change>
-#> Hash: 7e 06 fa 0c ...
+#> Hash: 38 de 5d 6e ...
 #> Message: Set version 
-#> Time: 2026-12-23 21:49:58
+#> Time: 2026-12-23 21:54:15
 
 # Inspect each change - no parsing needed
 for (i in seq_along(history)) {
@@ -571,20 +571,20 @@ for (i in seq_along(history)) {
 # Extract many fields from the same change
 change <- history[[2]]
 am_change_hash(change)     # Unique 32-byte hash
-#>  [1] 7e 06 fa 0c d5 f4 5f b5 35 4d 56 0a d7 b9 08 a5 d1 eb a5 b0 39 ff
-#> [23] 60 af 5b 04 a9 7f 9d a2 56 ce
+#>  [1] 38 de 5d 6e 8c 8f bd 57 ec 29 1d 5a 20 27 49 75 52 0a 30 c0 a0 13
+#> [23] 8f 58 3c 83 82 6d c6 8a c1 e8
 am_change_message(change)  # Commit message
 #> [1] "Set version"
 am_change_time(change)     # Timestamp
-#> [1] "2026-12-23 21:49:58 UTC"
+#> [1] "2026-12-23 21:54:15 UTC"
 am_change_seq(change)      # Sequence number
 #> [1] 2
 am_change_actor_id(change) # Who made the change
-#>  [1] d5 62 a4 39 35 04 d7 97 b6 30 96 b0 81 6f 67 86
+#>  [1] 06 59 e0 ee 0f 55 2a e9 ac f2 0a 28 a7 f6 7e d3
 am_change_deps(change)     # Parent change hashes
 #> [[1]]
-#>  [1] 59 c4 20 a4 56 79 26 93 32 4c 50 41 d9 c8 42 3a b5 35 bc 8e 2e 3d
-#> [23] 18 c1 48 e4 07 b9 ec 0a 8f f9
+#>  [1] ac 57 c8 43 ed 41 1f e3 2b d5 29 a7 71 29 00 0f 69 e9 eb 27 55 f3
+#> [23] 70 6d 40 40 c9 00 08 1d 33 7d
 am_change_size(change)     # Number of operations
 #> [1] 1
 

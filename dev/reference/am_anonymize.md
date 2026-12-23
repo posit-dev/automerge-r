@@ -39,7 +39,7 @@ anon <- am_anonymize(doc)
 am_length(anon, AM_ROOT)  # 1 (structure preserved)
 #> [1] 1
 am_keys(anon, AM_ROOT)    # key rewritten
-#> [1] "X6:T6G"
+#> [1] "_Y@;Y%"
 
 # Deterministic output with a seed
 seed <- as.raw(1:32)
