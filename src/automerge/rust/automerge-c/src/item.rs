@@ -7,6 +7,7 @@ use std::cell::{RefCell, UnsafeCell};
 use std::rc::Rc;
 
 use crate::actor_id::AMactorId;
+use crate::attestation::AMsignatureOutcome;
 use crate::byte_span::{to_str, AMbyteSpan};
 use crate::change::AMchange;
 use crate::cursor::AMcursor;
@@ -39,6 +40,7 @@ pub enum Value {
     Doc(RefCell<AMdoc>),
     Mark(AMmark),
     Patch(AMpatch),
+    SignatureOutcome(AMsignatureOutcome),
     SyncHave(AMsyncHave),
     SyncMessage(AMsyncMessage),
     SyncState(RefCell<AMsyncState>),
@@ -540,6 +542,23 @@ impl<'a> TryFrom<&'a Value> for &'a AMviewPoint {
     }
 }
 
+impl<'a> TryFrom<&'a Value> for &'a AMsignatureOutcome {
+    type Error = am::AutomergeError;
+
+    fn try_from(value: &'a Value) -> Result<Self, Self::Error> {
+        use self::Value::*;
+        use am::AutomergeError::InvalidValueType;
+
+        match value {
+            SignatureOutcome(outcome) => Ok(outcome),
+            _ => Err(InvalidValueType {
+                expected: type_name::<Self>().to_string(),
+                unexpected: type_name::<self::Value>().to_string(),
+            }),
+        }
+    }
+}
+
 impl PartialEq for Value {
     fn eq(&self, other: &Self) -> bool {
         use self::Value::*;
@@ -975,6 +994,23 @@ impl<'a> TryFrom<&'a Item> for &'a AMviewPoint {
     }
 }
 
+impl<'a> TryFrom<&'a Item> for &'a AMsignatureOutcome {
+    type Error = am::AutomergeError;
+
+    fn try_from(item: &'a Item) -> Result<Self, Self::Error> {
+        use am::AutomergeError::InvalidValueType;
+
+        if let Some(value) = &item.value {
+            value.try_into()
+        } else {
+            Err(InvalidValueType {
+                expected: type_name::<Self>().to_string(),
+                unexpected: type_name::<Option<am::SignatureInsertOutcome>>().to_string(),
+            })
+        }
+    }
+}
+
 impl TryFrom<&Item> for bool {
     type Error = am::AutomergeError;
 
@@ -1086,6 +1122,10 @@ impl TryFrom<&Item> for (am::Value<'static>, am::ObjId) {
                 Patch(_) => Err(InvalidValueType {
                     expected,
                     unexpected: type_name::<AMpatch>().to_string(),
+                }),
+                SignatureOutcome(_) => Err(InvalidValueType {
+                    expected,
+                    unexpected: type_name::<AMsignatureOutcome>().to_string(),
                 }),
                 SyncHave(_) => Err(InvalidValueType {
                     expected,
@@ -1332,6 +1372,13 @@ impl<'a> TryFrom<&'a AMitem> for &'a AMviewPoint {
         item.as_ref().try_into()
     }
 }
+impl<'a> TryFrom<&'a AMitem> for &'a AMsignatureOutcome {
+    type Error = am::AutomergeError;
+
+    fn try_from(item: &'a AMitem) -> Result<Self, Self::Error> {
+        item.as_ref().try_into()
+    }
+}
 
 impl<'a> TryFrom<&'a AMitem> for &'a AMsyncHave {
     type Error = am::AutomergeError;
@@ -1438,6 +1485,8 @@ pub enum AMvalType {
     ObjType = 1 << 13,
     /// A patch value.
     Patch = 1 << 21,
+    /// A signature outcome value.
+    SignatureOutcome = 1 << 23,
     /// A UTF-8 string view value.
     Str = 1 << 14,
     /// A synchronization have value.
@@ -1499,6 +1548,7 @@ impl From<&Value> for AMvalType {
             Doc(_) => Self::Doc,
             Mark(_) => Self::Mark,
             Patch(_) => Self::Patch,
+            SignatureOutcome(_) => Self::SignatureOutcome,
             SyncHave(_) => Self::SyncHave,
             SyncMessage(_) => Self::SyncMessage,
             SyncState(_) => Self::SyncState,
@@ -2111,6 +2161,35 @@ pub unsafe extern "C" fn AMitemToPatch(item: *const AMitem, value: *mut *const A
         if let Ok(patch) = <&AMpatch>::try_from(item) {
             if !value.is_null() {
                 *value = patch;
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// \memberof AMitem
+/// \brief Gets the signature outcome value of an item.
+///
+/// \param[in] item A pointer to an `AMitem` struct.
+/// \param[out] value A pointer to an `AMsignatureOutcome` struct pointer.
+/// \return `true` if `AMitemValType(`\p item `) == AM_VAL_TYPE_SIGNATURE_OUTCOME`
+///         and \p *value has been reassigned, `false` otherwise.
+/// \pre \p item `!= NULL`
+/// \internal
+///
+/// # Safety
+/// item must be a valid pointer to an AMitem
+/// value must be a valid pointer to an AMsignatureOutcome pointer
+#[no_mangle]
+pub unsafe extern "C" fn AMitemToSignatureOutcome(
+    item: *const AMitem,
+    value: *mut *const AMsignatureOutcome,
+) -> bool {
+    if let Some(item) = item.as_ref() {
+        if let Ok(outcome) = <&AMsignatureOutcome>::try_from(item) {
+            if !value.is_null() {
+                *value = outcome;
                 return true;
             }
         }

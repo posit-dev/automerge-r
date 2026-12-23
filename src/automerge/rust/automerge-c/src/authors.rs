@@ -7,7 +7,7 @@ use crate::doc::AMdoc;
 use crate::items::AMitems;
 use crate::result::{to_result, AMresult};
 
-fn to_author(author: &AMbyteSpan) -> am::Author<'static> {
+pub(crate) fn to_author(author: &AMbyteSpan) -> am::Author<'static> {
     am::Author::from(Vec::<u8>::from(author))
 }
 

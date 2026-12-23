@@ -101,6 +101,16 @@ SEXP C_am_diff_incremental(SEXP doc_ptr);
 SEXP C_am_update_diff_cursor(SEXP doc_ptr);
 SEXP C_am_reset_diff_cursor(SEXP doc_ptr);
 
+// Attestation and signature operations (attestation.c)
+SEXP C_am_doc_create_attested(SEXP author);
+SEXP C_am_load_attested(SEXP data, SEXP author);
+SEXP C_am_signing_requests(SEXP doc_ptr);
+SEXP C_am_signatures_insert(SEXP doc_ptr, SEXP hashes, SEXP signatures);
+SEXP C_am_attestation_keygen(void);
+SEXP C_am_attestation_author(SEXP secret);
+SEXP C_am_attestation_sign(SEXP message, SEXP secret);
+SEXP C_am_attestation_verify(SEXP author, SEXP hash, SEXP signature);
+
 // Shared helpers
 AMresult* convert_r_heads_to_amresult(SEXP heads_list, size_t *n_results);
 AMitems* resolve_heads(SEXP heads, AMitems *heads_items_out, AMresult **heads_result_out);
@@ -174,8 +184,11 @@ SEXP am_wrap_objid(const AMobjId *obj_id, SEXP parent_result_sexp);
 SEXP am_wrap_nested_object(const AMobjId *obj_id, SEXP parent_result_sexp);
 
 // Error handling (errors.c)
+// Matches the automerge core NotAttested error message
+#define AM_NOT_ATTESTED_MSG "operation requires an attested document"
 void check_result_impl(AMresult *result, AMvalType expected_type,
                        const char *file, int line);
+void am_stop_not_attested(void);
 
 /**
  * CHECK_RESULT macro - validates AMresult and expected type.

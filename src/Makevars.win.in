@@ -1,7 +1,7 @@
 PKG_CFLAGS = @PKG_CFLAGS@
 PKG_LIBS = @PKG_LIBS@
 
-SOURCES = authors.c changes.c cursors.c document.c errors.c init.c memory.c objects.c sync.c views.c
+SOURCES = attestation.c authors.c changes.c cursors.c document.c errors.c init.c memory.c objects.c sync.c views.c
 OBJECTS = $(SOURCES:.c=.o)
 
 .PHONY: all cleanup clean

@@ -100,6 +100,15 @@ static const R_CallMethodDef CallEntries[] = {
     {"C_am_diff_incremental", (DL_FUNC) &C_am_diff_incremental, 1},
     {"C_am_update_diff_cursor", (DL_FUNC) &C_am_update_diff_cursor, 1},
     {"C_am_reset_diff_cursor", (DL_FUNC) &C_am_reset_diff_cursor, 1},
+    // Attestation and signature operations
+    {"C_am_doc_create_attested", (DL_FUNC) &C_am_doc_create_attested, 1},
+    {"C_am_load_attested", (DL_FUNC) &C_am_load_attested, 2},
+    {"C_am_signing_requests", (DL_FUNC) &C_am_signing_requests, 1},
+    {"C_am_signatures_insert", (DL_FUNC) &C_am_signatures_insert, 3},
+    {"C_am_attestation_keygen", (DL_FUNC) &C_am_attestation_keygen, 0},
+    {"C_am_attestation_author", (DL_FUNC) &C_am_attestation_author, 1},
+    {"C_am_attestation_sign", (DL_FUNC) &C_am_attestation_sign, 2},
+    {"C_am_attestation_verify", (DL_FUNC) &C_am_attestation_verify, 3},
     // Helper functions
     {"C_get_doc_from_objid", (DL_FUNC) &C_get_doc_from_objid, 1},
     {NULL, NULL, 0}

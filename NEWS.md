@@ -20,6 +20,15 @@
 * Adds `am_diff_incremental()` for cheap repeated observation of a document,
   tracked with `am_update_diff_cursor()` and `am_reset_diff_cursor()`.
 
+* Adds attestation and signatures: documents created with
+  `am_doc_create_attested()` (or loaded with `am_load_attested()`) commit
+  under an Ed25519 author key and publish local changes once signatures are
+  inserted. `am_signing_requests()` and `am_signatures_insert()` drive the
+  flow; `am_attestation_keygen()`, `am_attestation_author()`,
+  `am_attestation_sign()` and `am_attestation_verify()` provide the key
+  handling, while also accepting signatures from any external Ed25519
+  signer.
+
 # automerge 0.5.0
 
 * Building the bundled automerge library from source no longer requires CMake.
