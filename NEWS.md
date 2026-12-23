@@ -1,5 +1,7 @@
 # automerge (development version)
 
+* Updates vendored automerge library to 0.13.0.
+
 # automerge 0.5.0
 
 * Building the bundled automerge library from source no longer requires CMake.

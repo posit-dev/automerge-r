@@ -1,10 +1,10 @@
 [package]
 name = "hexane"
-version = "0.2.1"
+version = "1.0.0-alpha.6"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/automerge/automerge"
-rust-version = "1.80.0"
+rust-version = "1.85.0"
 description = "A columnar compression library used by automerge"
 readme = "./README.md"
 
@@ -14,14 +14,16 @@ bench = false
 
 [features]
 slow_path_assertions = []
+# Deep/expensive fuzz tests, skipped by default so `cargo test` stays fast.
+deep_fuzz = []
+bijou64 = ["dep:bijoux"]
 
 
 [dependencies]
 leb128 = "^0.2.5"
 thiserror = "^2.0.12"
+bijoux = { version = "^0.3.1", optional = true, default-features = false, features = ["u64", "i64"] }
 
 [profile.release]
 debug = true
 
-[lints]
-workspace = true
